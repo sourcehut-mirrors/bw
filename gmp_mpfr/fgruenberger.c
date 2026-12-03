@@ -349,8 +349,19 @@ main ( int argc, char **argv )
         hash_t[0] = delta_time.delta;
 
         printf("  HASH : ");
-        for (k = 0; k < md_len; k++) {
-            printf("%02x", md_value[k]);
+        if ( blake2s256 ) {
+            for (k = 0; k < md_len; k++) {
+                sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+            }
+            hex_digest[md_len * 2] = '\0';
+            if ( strcmp(hex_digest, blake2s256_list[0]) == 0 ) {
+                printf("  VERIFY : GOOD HASH\n");
+            } else {
+                fprintf(stderr, "  FAIL   : HASH MISMATCH (expected %s)\n",
+                        blake2s256_list[0]);
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
         }
         printf("\n");
         printf("    %14i digits\n\n", (int)num_bytes);
@@ -419,8 +430,19 @@ main ( int argc, char **argv )
         hash_t[j+1] = delta_time.delta;
 
         printf("  HASH : ");
-        for (k = 0; k < md_len; k++) {
-            printf("%02x", md_value[k]);
+        if ( blake2s256 ) {
+            for (k = 0; k < md_len; k++) {
+                sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+            }
+            hex_digest[md_len * 2] = '\0';
+            if ( strcmp(hex_digest, blake2s256_list[j + 1]) == 0 ) {
+                printf("  VERIFY : GOOD HASH\n");
+            } else {
+                fprintf(stderr, "  FAIL   : HASH MISMATCH at step %d (expected %s)\n",
+                     j + 2, blake2s256_list[j + 1]);
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
         }
         printf("\n");
         printf("    %14i digits    dt = %15.9f     mgs_dt = %15.9f\n\n",
