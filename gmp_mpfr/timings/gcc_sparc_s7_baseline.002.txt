@@ -1,0 +1,228 @@
+
+
+n$ 
+n$ 
+n$ OSSL_LIB=/usr/openssl/3/lib/sparcv9
+n$ export OSSL_LIB
+n$ 
+n$ echo $LD_RUN_PATH
+/export/home/dclarke/s7_lab/target/gcc/sparc_s7_baseline.002/lib
+n$ 
+n$ LD_RUN_PATH=/export/home/dclarke/s7_lab/target/gcc/sparc_s7_baseline.002/lib:/usr/openssl/3/lib/sparcv9
+n$ export LD_RUN_PATH
+n$ 
+n$ $CC $CFLAGS $CPPFLAGS -I../time_and_date -I../sysinfo -c -o sysinfo.o ../sysinfo/sysinfo.c
+n$ $CC $CFLAGS $CPPFLAGS -I../time_and_date -I../sysinfo -c -o endian.o  ../sysinfo/endian.c
+n$ $CC $CFLAGS $CPPFLAGS -I../time_and_date -I../sysinfo -c -o tdiff.o   ../time_and_date/tdiff.c
+n$ $CC $CFLAGS $CPPFLAGS -I../time_and_date -I../sysinfo \
+> -I/export/home/dclarke/s7_lab/target/gcc/sparc_s7_baseline.002/include \
+> -I/usr/openssl/3/include -c -o fgruenberger.o fgruenberger.c
+n$ 
+n$ $CC $CFLAGS $CPPFLAGS \
+> -L/export/home/dclarke/s7_lab/target/gcc/sparc_s7_baseline.002/lib \
+> -L/usr/openssl/3/lib/sparcv9 \
+> -R/export/home/dclarke/s7_lab/target/gcc/sparc_s7_baseline.002/lib \
+> -R/usr/openssl/3/lib/sparcv9 \
+> -o fgruenberger_gcc_baseline.002 \
+> fgruenberger.o tdiff.o endian.o sysinfo.o -lgmp -lcrypto -lm 
+n$ 
+n$ gobjdump -p fgruenberger_gcc_baseline.002 | grep -E 'NEED|NAME|PATH'
+  NEEDED               libgmp.so.10
+  NEEDED               libcrypto.so.3
+  NEEDED               libm.so.2
+  NEEDED               libc.so.1
+  RUNPATH              /export/home/dclarke/s7_lab/target/gcc/sparc_s7_baseline.002/lib:/usr/openssl/3/lib/sparcv9
+  RPATH                /export/home/dclarke/s7_lab/target/gcc/sparc_s7_baseline.002/lib:/usr/openssl/3/lib/sparcv9
+  VERNEED              0x0000000100001180
+  VERNEEDNUM           0x0000000000000003
+n$ 
+n$ /usr/bin/time -p /usr/bin/priocntl -e -c TS -m 0 -p 0 ./fgruenberger_gcc_baseline.002 24 blake2s256 
+-------------------------------------------------------------------
+                 system name = SunOS
+                   node name = neptune
+                     release = 5.11
+                     version = 11.4.90.212.0
+                     machine = sun4v
+                   page size = 8192
+               system memory = 272998858752
+                             = 266600448 kB
+                             = 260352 MB about 254 GB
+                 avail pages = unknown
+                avail memory = unknown
+         clock ticks per sec = 100
+             threads support = 0
+               POSIX Version = 200112
+          _POSIX_CHILD_MAX   = 25
+          _POSIX_NGROUPS_MAX = 8
+          _POSIX_OPEN_MAX    = 20
+          _POSIX_PATH_MAX    = 256
+          _POSIX_TZNAME_MAX  = 6
+                      endian = big
+       sizeof(unsigned long) = 8
+                sizeof(long) = 8
+                 sizeof(int) = 4
+               sizeof(void*) = 8
+           fp rounding mode is FE_TONEAREST
+-------------------------------------------------------------------
+GMP  library: 6.3.0
+-------------------------------------------------------------------
+
+  1    : 10000001
+  HASH :   VERIFY : GOOD HASH
+
+                 8 digits
+
+  2    : 100000020000001
+  HASH :   VERIFY : GOOD HASH
+
+                15 digits    dt =     0.000101100     mgs_dt =     0.000002610
+
+  3    : 10000004000000600000040000001
+  HASH :   VERIFY : GOOD HASH
+
+                29 digits    dt =     0.000000225     mgs_dt =     0.000094425
+
+  4    : 100000080000028000005600000700000056000002800000080000001
+  HASH :   VERIFY : GOOD HASH
+
+                57 digits    dt =     0.000006195     mgs_dt =     0.000002820
+
+  5    : 100000160000120000056000018200004368000800800114400012870001144000080080...
+  HASH :   VERIFY : GOOD HASH
+
+               113 digits    dt =     0.000002070     mgs_dt =     0.000005370
+
+  6    : 100000320000496000496000359600201376090619233658570518302804880645122529...
+  HASH :   VERIFY : GOOD HASH
+
+               225 digits    dt =     0.000002130     mgs_dt =     0.000011610
+
+  7    : 100000640002016004166406353767624519497443012166346168122059965932891756...
+  HASH :   VERIFY : GOOD HASH
+
+               449 digits    dt =     0.000004980     mgs_dt =     0.000030780
+
+  8    : 100001280008128034137706680264566942362065259381704558672471663975250935...
+  HASH :   VERIFY : GOOD HASH
+
+               897 digits    dt =     0.000012735     mgs_dt =     0.000301335
+
+  9    : 100002560032640276353747935209585909411836867584824129859695582005987889...
+  HASH :   VERIFY : GOOD HASH
+
+              1793 digits    dt =     0.000043650     mgs_dt =     0.000219315
+
+ 10    : 100005120130818223900299058717944915667031676445989566843671904167246950...
+  HASH :   VERIFY : GOOD HASH
+
+              3585 digits    dt =     0.000226800     mgs_dt =     0.000668055
+
+ 11    : 100010240523793843757859585103790307599895849808742345539305031089174329...
+  HASH :   VERIFY : GOOD HASH
+
+              7169 digits    dt =     0.000439530     mgs_dt =     0.002058030
+
+ 12    : 100020482096270963238520687436940057916297247302448431933728450288371567...
+  HASH :   VERIFY : GOOD HASH
+
+             14337 digits    dt =     0.001010265     mgs_dt =     0.006574635
+
+ 13    : 100040968387704603007103386117007800026364932940740574433697789675868927...
+  HASH :   VERIFY : GOOD HASH
+
+             28673 digits    dt =     0.002522940     mgs_dt =     0.020599980
+
+ 14    : 100081953559497117160875264393420831453268462338712582751562371289803667...
+  HASH :   VERIFY : GOOD HASH
+
+             57345 digits    dt =     0.006167445     mgs_dt =     0.061609935
+
+ 15    : 100163974282853376796974474111000166007981405136769117870345726268454678...
+  HASH :   VERIFY : GOOD HASH
+
+            114689 digits    dt =     0.017330850     mgs_dt =     0.168719940
+
+ 16    : 100328217441361126386147417724870052954485702815468573576226200133820229...
+  HASH :   VERIFY : GOOD HASH
+
+            229377 digits    dt =     0.030456960     mgs_dt =     0.438243300
+
+ 17    : 100657512149610389216672917238296122664301031978638438474376752801413166...
+  HASH :   VERIFY : GOOD HASH
+
+            458753 digits    dt =     0.068281410     mgs_dt =     1.094908695
+
+ 18    : 101319347521489631181871180955419575677904364785534734153556271229500522...
+  HASH :   VERIFY : GOOD HASH
+
+            917505 digits    dt =     0.129875805     mgs_dt =     2.721332475
+
+ 19    : 102656101821803870691874880152479261624337955400531648712157426502361982...
+  HASH :   VERIFY : GOOD HASH
+
+           1835009 digits    dt =     0.266049810     mgs_dt =     6.477777960
+
+ 20    : 105382752412485639792336970367394215723050667967153223407769045139957493...
+  HASH :   VERIFY : GOOD HASH
+
+           3670017 digits    dt =     0.632338800     mgs_dt =    15.134012850
+
+ 21    : 111055245060312479337387599322104717219887087374674476864142576249446157...
+  HASH :   VERIFY : GOOD HASH
+
+           7340033 digits    dt =     1.381090755     mgs_dt =    35.013346080
+
+ 22    : 123332674554060593423796301691791526848006608840455937686355778522287136...
+  HASH :   VERIFY : GOOD HASH
+
+          14680065 digits    dt =     3.968682525     mgs_dt =    81.055581645
+
+ 23    : 152109486126578253969503674230480553461400317991348472334256781297320434...
+  HASH :   VERIFY : GOOD HASH
+
+          29360129 digits    dt =     8.202369150     mgs_dt =   188.859010260
+
+ 24    : 231372957696917023161793815025878577023063163814372103031600923535124580...
+  HASH :   VERIFY : GOOD HASH
+
+          58720257 digits    dt =    16.905395190     mgs_dt =   436.138502535
+
+
+              total mpz_mul time         31.612411320 secs
+              total mpz_get_str time    767.193708165 secs
+              total openssl hash time     0.507882270 secs
+              total execute time        799.414618230 secs
+
+-------- compute and processing times --------
+  #         compute           string            openssl
+  1       0.000000000       0.000093525       0.002746305
+  2       0.000101100       0.000002610       0.000005040
+  3       0.000000225       0.000094425       0.000004590
+  4       0.000006195       0.000002820       0.000004095
+  5       0.000002070       0.000005370       0.000004035
+  6       0.000002130       0.000011610       0.000004650
+  7       0.000004980       0.000030780       0.000005610
+  8       0.000012735       0.000301335       0.000011130
+  9       0.000043650       0.000219315       0.000011820
+ 10       0.000226800       0.000668055       0.000020220
+ 11       0.000439530       0.002058030       0.000035265
+ 12       0.001010265       0.006574635       0.000066360
+ 13       0.002522940       0.020599980       0.000129855
+ 14       0.006167445       0.061609935       0.000301230
+ 15       0.017330850       0.168719940       0.000502500
+ 16       0.030456960       0.438243300       0.001001265
+ 17       0.068281410       1.094908695       0.001991040
+ 18       0.129875805       2.721332475       0.003971340
+ 19       0.266049810       6.477777960       0.007889220
+ 20       0.632338800      15.134012850       0.015738000
+ 21       1.381090755      35.013346080       0.031489860
+ 22       3.968682525      81.055581645       0.063089535
+ 23       8.202369150     188.859010260       0.125907000
+ 24      16.905395190     436.138502535       0.252952305
+------------------------------------------------
+
+real 799.42
+user 799.31
+sys 0.10
+
+

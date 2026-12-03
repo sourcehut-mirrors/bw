@@ -56,6 +56,7 @@
 #define _XOPEN_SOURCE 600
 #define VERBOSE 1
 #define SYSINFO_FAIL 127
+#define DEFAULT_LOOP_COUNT 24
 
 #include <errno.h>
 #include <stdio.h>
@@ -83,6 +84,7 @@ main ( int argc, char **argv )
 
     int blake2s256 = 0;
     char hex_digest[EVP_MAX_MD_SIZE * 2 + 1];
+    char *endptr = NULL;
 
     size_t num_bytes;
     long candidate_input;
@@ -253,28 +255,46 @@ main ( int argc, char **argv )
 
     if ( argc > 1 ) {
         errno = 0;
-        candidate_input = strtol(argv[1], (char **)NULL, 10);
+        candidate_input = strtol(argv[1], &endptr, 10);
 
-        if ( ( errno == ERANGE ) || ( errno == EINVAL ) ) {
+        if ( ( errno == ERANGE ) || ( errno == EINVAL )
+             || ( endptr == argv[1] ) || ( *endptr != '\0' ) ) {
+
             fprintf(stderr,"  WARN : loop limit not understood\n");
-            perror("     ");
-            fprintf(stderr,"       : we shall assume 12 loops.\n");
-            loop_limit = 12;
-        }
 
-        if ( ( candidate_input < 2 ) || ( candidate_input > 28 ) ) {
-            fprintf(stderr,"  WARN : strange input. we shall assume 28 loops.\n");
-            fprintf(stderr,"       : hundreds of millions of digits needed.\n");
-            loop_limit = 28;
+            if ( errno != 0 ) perror("     ");
+
+            fprintf(stderr,"       : we shall assume %i loops.\n",
+                                    DEFAULT_LOOP_COUNT );
+
+            loop_limit = DEFAULT_LOOP_COUNT;
+
+        } else if ( ( candidate_input < 2 ) || ( candidate_input > 28 ) ) {
+
+            fprintf(stderr,"  WARN : strange garbled input?\n");
+            fprintf(stderr,"       : we shall assume %i loops.\n",
+                                          DEFAULT_LOOP_COUNT );
+
+            loop_limit = DEFAULT_LOOP_COUNT;
+
         } else {
+
             loop_limit = (int)candidate_input;
+
         }
 
     } else {
+
         fprintf(stderr,"  WARN : no loop limit entered\n");
-        fprintf(stderr,"       : we shall assume 12 loops\n");
-        loop_limit = 12;
+
+
+        fprintf(stderr,"       : we shall assume %i loops\n",
+                                         DEFAULT_LOOP_COUNT );
+
+        loop_limit = DEFAULT_LOOP_COUNT;
+
     }
+
     fprintf(stderr,"\n");
 
     mpz_inits(g0, g1, NULL);
