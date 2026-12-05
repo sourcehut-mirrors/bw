@@ -63,9 +63,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* no promise this works on FreeBSD 
 #if defined(__sun) || defined(__sun__) || defined(__SVR4) || defined(__FreeBSD__)
+*/
 #include <strings.h>
+/*
 #endif
+*/
 
 #include <time.h>
 #include <unistd.h>
