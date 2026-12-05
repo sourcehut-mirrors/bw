@@ -53,7 +53,9 @@
  * ------------------------------------------------------------------
  */
 
+/* this may be a big problem with some BSD flavours */
 #define _XOPEN_SOURCE 600
+
 #define VERBOSE 1
 #define SYSINFO_FAIL 127
 #define DEFAULT_LOOP_COUNT 24
@@ -62,23 +64,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
-/* no promise this works on FreeBSD 
-#if defined(__sun) || defined(__sun__) || defined(__SVR4) || defined(__FreeBSD__)
-*/
-#include <strings.h>
-/*
-#endif
-*/
-
 #include <time.h>
 #include <unistd.h>
+#include <ctype.h>
 
 #include <openssl/evp.h>
 
 #include "gmp.h"
 #include "tdiff.h"
 #include "sysinfo.h"
+
+static int
+ascii_strcasecmp(const char *s1, const char *s2);
 
 int
 main ( int argc, char **argv )
@@ -220,10 +217,10 @@ main ( int argc, char **argv )
             fprintf(stderr,"FAIL : unknown message digest %s\n", argv[2]);
             return EXIT_FAILURE;
         }
-        if (strcasecmp(argv[2], "blake2s256") == 0) {
+        if (ascii_strcasecmp(argv[2], "blake2s256") == 0) {
             blake2s256 = 1;
         }
-        if (strcasecmp(argv[2], "sha256") == 0) {
+        if (ascii_strcasecmp(argv[2], "sha256") == 0) {
             sha256 = 1;
         }
     } else {
@@ -233,6 +230,7 @@ main ( int argc, char **argv )
             fprintf(stderr,"FAIL : EVP_get_digestbyname(\"BLAKE2s256\")\n");
             return EXIT_FAILURE;
         }
+        blake2s256 = 1;
     }
 
     mdctx = EVP_MD_CTX_new();
@@ -661,5 +659,23 @@ main ( int argc, char **argv )
 
     return EXIT_SUCCESS;
 
+}
+
+/* sort of a hacky way to get around strings.h altogether
+ * where strcasecmp() actually may not work outside the
+ * POSIX/C locale. 
+ */
+static int
+ascii_strcasecmp(const char *s1, const char *s2)
+{
+    unsigned char c1, c2;
+
+    do {
+        c1 = (unsigned char)tolower((unsigned char)*s1++);
+        c2 = (unsigned char)tolower((unsigned char)*s2++);
+    } while ( ( c1 != '\0' ) && ( c1 == c2 ) );
+
+    /* hacky pointer math which should work ? */
+    return (int)c1 - (int)c2;
 }
 

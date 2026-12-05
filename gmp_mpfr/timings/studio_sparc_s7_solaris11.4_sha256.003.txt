@@ -1,0 +1,252 @@
+
+n$ envv
+_=/usr/xpg4/bin/env
+ABI=64
+AR=/usr/xpg4/bin/ar
+AS=/usr/ccs/bin/as
+CC=/opt/developerstudio12.6/bin/cc
+CFLAGS=-std=iso9899:1999 -m64 -xO0 -mc -xs -xarch=sparc -xmemalign=8s -xregs=no%appl -errfmt=error -erroff=%none -errshort=full -errtags=yes -errwarn=%none -ftrap=%none -xbuiltin=%none -xlibmieee -xstrconst -xcode=pic32
+CPPFLAGS=-D_POSIX_PTHREAD_SEMANTICS -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -D_XOPEN_SOURCE=600 -D_TS_ERRNO
+CXX=/opt/developerstudio12.6/bin/CC
+CXXFLAGS=-std=c++11 -m64 -xO0 -mc -xs -xarch=sparc -xmemalign=8s -xregs=no%appl -erroff=%none -errtags=yes -errwarn=%none -ftrap=%none -xbuiltin=%none -xlibmieee -xcode=pic32
+DISPLAY=localhost:10.0
+EDITOR=/usr/xpg6/bin/vi
+FID=/mnt/users/dclarke/gmp_sparc_work
+GMP_CPU_FREQUENCY=4267000000
+HOME=/export/home/dclarke
+LANG=en_US.UTF-8
+LC_TIME=C
+LD_RUN_PATH=/export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_baseline.003/lib:/usr/openssl/3/lib/sparcv9
+LD=/usr/ccs/bin/sparcv9/ld
+LDFLAGS= -L /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_baseline.003/lib -R/export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_baseline.003/lib -L/usr/openssl/3/lib/sparcv9 -R/usr/openssl/3/lib/sparcv9 
+LOGNAME=dclarke
+M4=/usr/xpg4/bin/m4
+MANPATH=/usr/share/man:/usr/X11/share/man
+OSSL_LIB=/usr/openssl/3/lib/sparcv9
+PAGER=/usr/xpg4/bin/more
+PATH=/usr/xpg7/bin:/usr/xpg6/bin:/usr/xpg4/bin:/opt/developerstudio12.6/bin:/usr/bin:/bin:/usr/sbin:/sbin:/usr/X11/bin:/opt/schily/bin
+PWD=/export/home/dclarke/pgm/bw/gmp_mpfr
+SHELL=/usr/xpg4/bin/sh
+SRC=/export/home/dclarke/local/src
+TERM=xterm
+TMPDIR=/var/tmp/dclarke
+TZ=GMT0
+USER=dclarke
+VISUAL=/usr/xpg6/bin/vi
+XAUTHORITY=/tmp/ssh-xauth-3_5.kd/xauthfile
+XTERM_LOCALE=C
+n$ 
+
+n$ /usr/bin/time -p /usr/bin/priocntl -e -c TS -m 0 -p 0 ./fgruenberger 28 sha256 
+-------------------------------------------------------------------
+                 system name = SunOS
+                   node name = neptune
+                     release = 5.11
+                     version = 11.4.90.212.0
+                     machine = sun4v
+                   page size = 8192
+               system memory = 272998858752
+                             = 266600448 kB
+                             = 260352 MB about 254 GB
+                 avail pages = unknown
+                avail memory = unknown
+         clock ticks per sec = 100
+             threads support = 0
+               POSIX Version = 200112
+          _POSIX_CHILD_MAX   = 25
+          _POSIX_NGROUPS_MAX = 8
+          _POSIX_OPEN_MAX    = 20
+          _POSIX_PATH_MAX    = 256
+          _POSIX_TZNAME_MAX  = 6
+                      endian = big
+       sizeof(unsigned long) = 8
+                sizeof(long) = 8
+                 sizeof(int) = 4
+               sizeof(void*) = 8
+           fp rounding mode is FE_TONEAREST
+-------------------------------------------------------------------
+GMP  library: 6.3.0
+-------------------------------------------------------------------
+
+  1      : 10000001
+  HASH   : dfa73f9264a72c077893423f8b32c476cc359b753af2e8934decfd7d135ec2e1
+  VERIFY : GOOD SHA256 HASH
+                 8 digits
+
+    2    : 100000020000001
+  HASH   : fece3184f7bc208a250c75bd9f62b512f6175168bf566985d15b68483abbb238
+  VERIFY : GOOD SHA256 HASH
+                15 digits
+
+    3    : 10000004000000600000040000001
+  HASH   : 65dfd14bef342a1942c57f8e82c4bd394c68fb92e93120feb75032844892094d
+  VERIFY : GOOD SHA256 HASH
+                29 digits
+
+    4    : 100000080000028000005600000700000056000002800000080000001
+  HASH   : 7b436771873ee2d172c48f81aed285d703426b88f0098bb962a0a5f438b8add0
+  VERIFY : GOOD SHA256 HASH
+                57 digits
+
+    5    : 100000160000120000056000018200004368000800800114400012870001144000080080...
+  HASH   : 8ceb545c53d8d412b8d623a72202c8a55fb814d58ae6a1bc7764e318a204daa1
+  VERIFY : GOOD SHA256 HASH
+               113 digits
+
+    6    : 100000320000496000496000359600201376090619233658570518302804880645122529...
+  HASH   : d43b5682777ef008c8f40546f2bceeeeac7968203eaf8a1ee3d1e9ddcb136420
+  VERIFY : GOOD SHA256 HASH
+               225 digits
+
+    7    : 100000640002016004166406353767624519497443012166346168122059965932891756...
+  HASH   : f733ceb5f51dec42db5c9d7b3acde44d0f6bf60c884070607eb28cdfb57837a1
+  VERIFY : GOOD SHA256 HASH
+               449 digits
+
+    8    : 100001280008128034137706680264566942362065259381704558672471663975250935...
+  HASH   : d1b196cae7b318fb02b3f8c488313bef97c7d90b98a0d082d4a11caefe2687bd
+  VERIFY : GOOD SHA256 HASH
+               897 digits
+
+    9    : 100002560032640276353747935209585909411836867584824129859695582005987889...
+  HASH   : f126641c88ae266a1ceaaa1bba2939823a96bd4c5da1e4389a379e5be8d61e9a
+  VERIFY : GOOD SHA256 HASH
+              1793 digits
+
+   10    : 100005120130818223900299058717944915667031676445989566843671904167246950...
+  HASH   : cd7e5ccca373890de5d3c205747d9f64c7e64bd2928146d906de0c4734827979
+  VERIFY : GOOD SHA256 HASH
+              3585 digits
+
+   11    : 100010240523793843757859585103790307599895849808742345539305031089174329...
+  HASH   : a1a150808b0362075366b4aa7f07867826743be106274564404c73e58b8c1973
+  VERIFY : GOOD SHA256 HASH
+              7169 digits
+
+   12    : 100020482096270963238520687436940057916297247302448431933728450288371567...
+  HASH   : 8f8bd6496d89d066f720f9e450cceac2a60e4bb88a8a9eccffbe92d315481cbd
+  VERIFY : GOOD SHA256 HASH
+             14337 digits
+
+   13    : 100040968387704603007103386117007800026364932940740574433697789675868927...
+  HASH   : 11f1d60cee4529709c6b3d92330a10ed76ce8650561deddda4bb9a30e4073d9b
+  VERIFY : GOOD SHA256 HASH
+             28673 digits
+
+   14    : 100081953559497117160875264393420831453268462338712582751562371289803667...
+  HASH   : 9a1565e5591e9e99ba2715fcceaf6088cb4cef7f35976125c80a38e1211d67d4
+  VERIFY : GOOD SHA256 HASH
+             57345 digits
+
+   15    : 100163974282853376796974474111000166007981405136769117870345726268454678...
+  HASH   : 778eca0f48c89be2db470340e87e198cb2da04fb47b52deba0bd9ad09fb593e2
+  VERIFY : GOOD SHA256 HASH
+            114689 digits
+
+   16    : 100328217441361126386147417724870052954485702815468573576226200133820229...
+  HASH   : db81829b71259b883abb3fc43c77369bd6541310bb49a1661b5036ee1ea545f9
+  VERIFY : GOOD SHA256 HASH
+            229377 digits
+
+   17    : 100657512149610389216672917238296122664301031978638438474376752801413166...
+  HASH   : 335add106d6b5962db1fcb7868e556f0999749fcfd8ff661e92a7a87c931eef1
+  VERIFY : GOOD SHA256 HASH
+            458753 digits
+
+   18    : 101319347521489631181871180955419575677904364785534734153556271229500522...
+  HASH   : d5865b7c5859b3d0f71031a8ec7a7f71eda805719cc81a0840fbc4762174d03a
+  VERIFY : GOOD SHA256 HASH
+            917505 digits
+
+   19    : 102656101821803870691874880152479261624337955400531648712157426502361982...
+  HASH   : 9a6e1a2eebf575ce1da5c0f7ab08f7e11e544fa669275d721c2f5a64157d1c8f
+  VERIFY : GOOD SHA256 HASH
+           1835009 digits
+
+   20    : 105382752412485639792336970367394215723050667967153223407769045139957493...
+  HASH   : 117cc7150c455a51554cf92dcd38e9e324f8fa09e9fc67bc0954092e38edc378
+  VERIFY : GOOD SHA256 HASH
+           3670017 digits
+
+   21    : 111055245060312479337387599322104717219887087374674476864142576249446157...
+  HASH   : c2120efad1dcb445ee33b0913ef6b2777707416932b04fceda270b1cd5b846c6
+  VERIFY : GOOD SHA256 HASH
+           7340033 digits
+
+   22    : 123332674554060593423796301691791526848006608840455937686355778522287136...
+  HASH   : 6d294238faa66e6660294a9f07e68e7c519ec18b572a72f74a559d402ccb53bf
+  VERIFY : GOOD SHA256 HASH
+          14680065 digits
+
+   23    : 152109486126578253969503674230480553461400317991348472334256781297320434...
+  HASH   : 31a59ee88738893ff1828f7c9eb3c2cd5acca3c46cce6b19843dd876fc0696dc
+  VERIFY : GOOD SHA256 HASH
+          29360129 digits
+
+   24    : 231372957696917023161793815025878577023063163814372103031600923535124580...
+  HASH   : 4b64d101254611786e28ca7bad53b432d2f493456d589c648c3d70b77d7a95af
+  VERIFY : GOOD SHA256 HASH
+          58720257 digits
+
+   25    : 535334455534193543508567859863933726190299331164203224937425668303035578...
+  HASH   : 7aa94bd36e5e61d46ac3964723a1e28312b263aaad1c2ec99701dea1bdde20c8
+  VERIFY : GOOD SHA256 HASH
+         117440513 digits
+
+   26    : 286582979282091444242718668107790854024332015779464014391877427578408114...
+  HASH   : 0f0bb3a860c3de8a5ffdf3dc400a00464fb199896211bef2c36effd70b1f4f44
+  VERIFY : GOOD SHA256 HASH
+         234881026 digits
+
+   27    : 821298040141996539625570128454288473139737063057615965031212730590247060...
+  HASH   : 3192698990a444418acadca3c3f1e2cf66bed7dc940c431a49e9e9fe0911689c
+  VERIFY : GOOD SHA256 HASH
+         469762051 digits
+
+   28    : 674530470741084559382689178029746812844444143410342031742377327839017761...
+  HASH   : 97ebf74b3dfccaa31753d347cd64a8561ca90c98d82eda55e7a577fe00744ac1
+  VERIFY : GOOD SHA256 HASH
+         939524102 digits
+
+
+              total mpz_mul time        316.915701615 secs
+              total mpz_get_str time   9605.192075340 secs
+              total openssl hash time     1.298072805 secs
+              total execute time       9925.057651215 secs
+
+-------- compute and processing times --------
+  #         compute           string            openssl
+  1       0.000000000       0.000040830       0.002782065
+  2       0.000035025       0.000002865       0.000003945
+  3       0.000000195       0.000018750       0.000003585
+  4       0.000046575       0.000002475       0.000003615
+  5       0.000002145       0.000003495       0.000003375
+  6       0.000001245       0.000006465       0.000003465
+  7       0.000002655       0.000014940       0.000003450
+  8       0.000005670       0.000109485       0.000004395
+  9       0.000018105       0.000137010       0.000005085
+ 10       0.000073980       0.000335490       0.000006150
+ 11       0.000198495       0.000879915       0.000009750
+ 12       0.000429420       0.002760840       0.000013965
+ 13       0.001086015       0.008515920       0.000025860
+ 14       0.002687700       0.025767195       0.000047865
+ 15       0.007368120       0.070775355       0.000083610
+ 16       0.014398335       0.187434075       0.000162825
+ 17       0.032088825       0.476957010       0.000331815
+ 18       0.060929505       1.197518820       0.000648180
+ 19       0.125413395       2.873194230       0.001277415
+ 20       0.294461940       6.762142095       0.002535465
+ 21       0.643053525      15.732309150       0.005059650
+ 22       1.916332605      36.576730605       0.010115595
+ 23       3.991944855      85.707784575       0.020239530
+ 24       8.252714550     199.873547955       0.040443135
+ 25      16.683513885     460.910344815       0.080874615
+ 26      38.573043825    1047.045498510       0.161698170
+ 27      84.535320750    2370.158611905       0.323365140
+ 28     161.780530275    5377.580630565       0.648321090
+------------------------------------------------
+
+real 9925.14
+user 9923.68
+sys 1.38
+n$ 
