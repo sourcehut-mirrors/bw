@@ -1,0 +1,406 @@
+
+a lot of trash here
+
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$ echo $CFLAGS                                                                                                          
+-m64 -O3 -fno-color-diagnostics -Wl,-rpath=/home/dclarke/local/lib,--enable-new-dtags                                        
+titan$                                                                                                                  
+titan$ CFLAGS='-std=iso9899:1999 -m64 -O3 -fno-color-diagnostics -Wl,-rpath=/home/dclarke/lo                                 cal/lib,--enable-new-dtags'                                                                                                  
+titan$ export CFLAGS                                                                                                         
+titan$                                                                                                                  
+titan$ echo $CPPFLAGS                                                                                                        
+-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64                                                                                 
+titan$                                                                                                                  
+titan$ CPPFLAGS=$CPPFLAGS' -D_XOPEN_SOURCE=600'                                                                              
+titan$ export CPPFLAGS                                                                                                       
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$ $CC $CFLAGS $CPPFLAGS -I../sysinfo -c -o sysinfo.o ../sysinfo/sysinfo.c                                               
+cc: warning: -Wl,-rpath=/home/dclarke/local/lib,--enable-new-dtags: 'linker' input unused [-                                 Wunused-command-line-argument]                                                                                               
+titan$                                                                                                                  
+titan$ CFLAGS='-std=iso9899:1999 -m64 -O3 -fno-color-diagnostics'                                                            
+titan$ export CFLAGS                                                                                                         
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$ uname -a                                                                                                              
+FreeBSD titan 15.1-RELEASE-p8 FreeBSD 15.1-RELEASE-p8 releng/15.1-n283714-3eb35a58c777 GENER                                 IC amd64                                                                                                                    
+titan$ echo $CC                                                                                                              
+/usr/bin/cc                                                                                                                  
+titan$ echo $CFLAGS                                                                                                          
+-std=iso9899:1999 -m64 -O3 -fno-color-diagnostics                                                                            
+titan$ echo $CPPFLAGS                                                                                                        
+-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -D_XOPEN_SOURCE=600                                                             
+titan$                                                                                                                  
+titan$ $CC $CFLAGS $CPPFLAGS -I../sysinfo -c -o sysinfo.o ../sysinfo/sysinfo.c                                               
+titan$ $CC $CFLAGS $CPPFLAGS -I../sysinfo -c -o endian.o  ../sysinfo/endian.c                                                
+titan$ $CC $CFLAGS $CPPFLAGS -I../time_and_date -c -o tdiff.o  ../time_and_date/tdiff.c                                      
+titan$                                                                                                                  
+titan$ $CC $CFLAGS $CPPFLAGS -I../sysinfo -I../time_and_date \                                                               
+> -I/home/dclarke/local/include \                                                                                            
+> -c -o fgruenberger.o fgruenberger.c                                                                                        
+fgruenberger.c:175:13: warning: call to undeclared function 'strcasecmp'; ISO C99 and later                                  do not support implicit function declarations [-Wimplicit-function-declaration]                                              
+  175 |         if (strcasecmp(argv[2], "blake2s256") == 0) {                                                                
+      |             ^                                                                                                        
+1 warning generated.                                                                                                         
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$ $CC $CFLAGS $CPPFLAGS -Wl,-rpath=/home/dclarke/local/lib,--enable-new-dtags \                                         
+> -o fgruenberger fgruenberger.o sysinfo.o endian.o tdiff.o -lgmp -lm                                                        
+ld: error: unable to find library -lgmp                                                                                     
+cc: error: linker command failed with exit code 1 (use -v to see invocation)                                                 
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$                                                                                                                  
+titan$ $CC $CFLAGS $CPPFLAGS \                                                                                               
+> -L/home/dclarke/local/lib \                                                                                                
+> -Wl,-rpath=/home/dclarke/local/lib,--enable-new-dtags \                                                                    
+> -o fgruenberger fgruenberger.o sysinfo.o endian.o tdiff.o -lgmp -lm                                                        
+ld: error: undefined symbol: EVP_get_digestbyname                                                                           
+>>> referenced by fgruenberger.c                                                                                             
+>>>               fgruenberger.o:(main)                                                                                      
+>>> referenced by fgruenberger.c                                                                                             
+>>>               fgruenberger.o:(main)                                                                                      
+
+ld: error: undefined symbol: EVP_MD_CTX_new                                                                                 
+>>> referenced by fgruenberger.c                                                                                             
+>>>               fgruenberger.o:(main)                                                                                      
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+
+ld: error: undefined symbol: EVP_DigestInit_ex2
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+
+ld: error: undefined symbol: EVP_DigestUpdate
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+
+ld: error: undefined symbol: EVP_DigestFinal_ex
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+
+ld: error: undefined symbol: EVP_MD_CTX_free
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+>>> referenced by fgruenberger.c
+>>>               fgruenberger.o:(main)
+cc: error: linker command failed with exit code 1 (use -v to see invocation)
+titan$ 
+titan$ 
+titan$ $CC $CFLAGS $CPPFLAGS \
+> -L/home/dclarke/local/lib \
+> -Wl,-rpath=/home/dclarke/local/lib,--enable-new-dtags \
+> -o fgruenberger fgruenberger.o sysinfo.o endian.o tdiff.o -lgmp -lcrypto -lm 
+titan$ 
+titan$ file fgruenberger 
+fgruenberger: ELF 64-bit LSB executable, x86-64, version 1 (FreeBSD), dynamically linked, interpreter /libexec/ld-elf.so.1, for FreeBSD 15.1, FreeBSD-style, with debug_info, not stripped
+titan$ 
+titan$ ls -la timings/
+total 31
+drwxr-xr-x  2 dclarke devl    5 Dec  4 00:14 .
+drwxr-xr-x  6 dclarke devl   37 Dec  4 00:21 ..
+-rw-r--r--  1 dclarke devl 8974 Dec  4 00:05 gcc_sparc_s7_baseline.001.txt
+-rw-r--r--  1 dclarke devl 9194 Dec  4 00:05 gcc_sparc_s7_baseline.002.txt
+-rw-r--r--  1 dclarke devl 8704 Dec  4 00:14 studio_sparc_s7_baseline.004.txt
+titan$ 
+titan$ 
+titan$ 
+titan$ head timings/studio_sparc_s7_baseline.004.txt 
+
+
+n$ 
+n$ ldd fgruenberger_studio_baseline.003
+        libgmp.so.10 =>  /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_baseline.003/lib/libgmp.so.10
+        libcrypto.so.3 =>        /usr/openssl/3/lib/sparcv9/libcrypto.so.3
+        libm.so.2 =>     /lib/64/libm.so.2
+        libc.so.1 =>     /lib/64/libc.so.1
+n$ 
+n$ gobjdump -p fgruenberger_studio_baseline.003 | grep -E 'NEED|NAME|PATH' 
+titan$ 
+titan$ 
+titan$ 
+titan$ 
+titan$ more timings/studio_sparc_s7_baseline.004.txt 
+
+
+n$ 
+n$ ldd fgruenberger_studio_baseline.003
+        libgmp.so.10 =>  /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_baseline.003/lib/libgmp.so.10
+        libcrypto.so.3 =>        /usr/openssl/3/lib/sparcv9/libcrypto.so.3
+        libm.so.2 =>     /lib/64/libm.so.2
+        libc.so.1 =>     /lib/64/libc.so.1
+n$ 
+n$ gobjdump -p fgruenberger_studio_baseline.003 | grep -E 'NEED|NAME|PATH' 
+  NEEDED               libgmp.so.10
+  NEEDED               libcrypto.so.3
+  NEEDED               libm.so.2
+  NEEDED               libc.so.1
+  RUNPATH              /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_baseline.003/lib:/usr/openssl/3/lib/sparcv9
+  RPATH                /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_baseline.003/lib:/usr/openssl/3/lib/sparcv9
+  VERNEED              0x0000000100004f98
+  VERNEEDNUM           0x0000000000000003
+n$ 
+n$ 
+n$ mcs -p fgruenberger_studio_baseline.003
+fgruenberger_studio_baseline.003:
+
+cg: Studio 12.6 Compiler Common 12.6 SunOS_sparc 2017-05-30
+acomp: Studio 12.6 Sun C 5.15 SunOS_sparc 2017/05/30
+ld: Software Generation Utilities - Solaris Link Editors: 5.11-1.3322
+n$ 
+n$ 
+n$ /usr/bin/time -p /usr/bin/priocntl -e -c TS -m 0 -p 0 ./fgruenberger_studio_baseline.003 24 blake2s256
+-------------------------------------------------------------------
+                 system name = SunOS
+                   node name = neptune
+                     release = 5.11
+                     version = 11.4.90.212.0
+                     machine = sun4v
+                   page size = 8192
+               system memory = 272998858752
+                             = 266600448 kB
+                             = 260352 MB about 254 GB
+                 avail pages = unknown
+                avail memory = unknown
+         clock ticks per sec = 100
+             threads support = 0
+               POSIX Version = 200112
+          _POSIX_CHILD_MAX   = 25
+          _POSIX_NGROUPS_MAX = 8
+titan$ 
+titan$ 
+titan$ 
+titan$ 
+titan$ 
+titan$ pwd
+/home/dclarke/pgm/bw/gmp_mpfr
+titan$ uname -a 
+FreeBSD titan 15.1-RELEASE-p8 FreeBSD 15.1-RELEASE-p8 releng/15.1-n283714-3eb35a58c777 GENERIC amd64
+titan$ ls fgruenberger
+fgruenberger
+titan$ 
+titan$ objdump -p fgruenberger | grep -E 'NEED|NAME|PATH'
+  RUNPATH    /home/dclarke/local/lib
+  NEEDED     libgmp.so.10
+  NEEDED     libcrypto.so.35
+  NEEDED     libm.so.5
+  NEEDED     libc.so.7
+  VERNEED    0x0000000000200734
+  VERNEEDNUM 0x0000000000000002
+titan$ /usr/bin/time -p /usr/bin/idprio 0 ./fgruenberger 24 blake2s256
+time: /usr/bin/idprio: No such file or directory
+real 0.00
+user 0.00
+sys 0.00
+titan$ which idprio 
+/usr/sbin/idprio
+titan$ 
+titan$ 
+titan$ 
+titan$ 
+titan$ /usr/bin/time -p /usr/sbin/idprio 0 ./fgruenberger 24 blake2s256
+-------------------------------------------------------------------
+                 system name = FreeBSD
+                   node name = titan
+                     release = 15.1-RELEASE-p8
+                     version = FreeBSD 15.1-RELEASE-p8 releng/15.1-n283714-3eb35a58c777 GENERIC
+                     machine = amd64
+                   model     = Intel(R) Xeon(R) CPU E5-2697A v4 @ 2.60GHz
+                   cpu num   = 64
+                   page size = 4096
+               system memory = 549596901376
+                             = 536715724 kB
+                             = 524136 MB about 511 GB
+                 avail pages = unknown
+                avail memory = unknown
+         clock ticks per sec = 128
+             threads support = 200112
+               POSIX Version = 200809
+          _POSIX_CHILD_MAX   = 25
+          _POSIX_NGROUPS_MAX = 8
+          _POSIX_OPEN_MAX    = 20
+          _POSIX_PATH_MAX    = 256
+          _POSIX_TZNAME_MAX  = 6
+                      endian = little
+       sizeof(unsigned long) = 8
+                sizeof(long) = 8
+                 sizeof(int) = 4
+               sizeof(void*) = 8
+           fp rounding mode is FE_TONEAREST
+           system uptime    0 day    0 hour   39 mins    6 secs
+-------------------------------------------------------------------
+INFO : this_pid_prio = 0 of type RTP_PRIO_IDLE
+INFO : __ISO_C_VISIBLE id defined
+GMP  library: 6.3.0
+-------------------------------------------------------------------
+
+  1    : 10000001
+  HASH :   VERIFY : GOOD HASH
+
+                 8 digits
+
+  2    : 100000020000001
+  HASH :   VERIFY : GOOD HASH
+
+                15 digits    dt =     0.000006044     mgs_dt =     0.000001430
+
+  3    : 10000004000000600000040000001
+  HASH :   VERIFY : GOOD HASH
+
+                29 digits    dt =     0.000000314     mgs_dt =     0.000003932
+
+  4    : 100000080000028000005600000700000056000002800000080000001
+  HASH :   VERIFY : GOOD HASH
+
+                57 digits    dt =     0.000005255     mgs_dt =     0.000000923
+
+  5    : 100000160000120000056000018200004368000800800114400012870001144000080080...
+  HASH :   VERIFY : GOOD HASH
+
+               113 digits    dt =     0.000000348     mgs_dt =     0.000001216
+
+  6    : 100000320000496000496000359600201376090619233658570518302804880645122529...
+  HASH :   VERIFY : GOOD HASH
+
+               225 digits    dt =     0.000021583     mgs_dt =     0.000002757
+
+  7    : 100000640002016004166406353767624519497443012166346168122059965932891756...
+  HASH :   VERIFY : GOOD HASH
+
+               449 digits    dt =     0.000001232     mgs_dt =     0.000156100
+
+  8    : 100001280008128034137706680264566942362065259381704558672471663975250935...
+  HASH :   VERIFY : GOOD HASH
+
+               897 digits    dt =     0.000012355     mgs_dt =     0.000025545
+
+  9    : 100002560032640276353747935209585909411836867584824129859695582005987889...
+  HASH :   VERIFY : GOOD HASH
+
+              1793 digits    dt =     0.000009020     mgs_dt =     0.000037205
+
+ 10    : 100005120130818223900299058717944915667031676445989566843671904167246950...
+  HASH :   VERIFY : GOOD HASH
+
+              3585 digits    dt =     0.000006896     mgs_dt =     0.000103717
+
+ 11    : 100010240523793843757859585103790307599895849808742345539305031089174329...
+  HASH :   VERIFY : GOOD HASH
+
+              7169 digits    dt =     0.000040603     mgs_dt =     0.000217325
+
+ 12    : 100020482096270963238520687436940057916297247302448431933728450288371567...
+  HASH :   VERIFY : GOOD HASH
+
+             14337 digits    dt =     0.000087612     mgs_dt =     0.000619585
+
+ 13    : 100040968387704603007103386117007800026364932940740574433697789675868927...
+  HASH :   VERIFY : GOOD HASH
+
+             28673 digits    dt =     0.000181846     mgs_dt =     0.001526334
+
+ 14    : 100081953559497117160875264393420831453268462338712582751562371289803667...
+  HASH :   VERIFY : GOOD HASH
+
+             57345 digits    dt =     0.000376743     mgs_dt =     0.004213085
+
+ 15    : 100163974282853376796974474111000166007981405136769117870345726268454678...
+  HASH :   VERIFY : GOOD HASH
+
+            114689 digits    dt =     0.000971773     mgs_dt =     0.012262582
+
+ 16    : 100328217441361126386147417724870052954485702815468573576226200133820229...
+  HASH :   VERIFY : GOOD HASH
+
+            229377 digits    dt =     0.002301791     mgs_dt =     0.029630932
+
+ 17    : 100657512149610389216672917238296122664301031978638438474376752801413166...
+  HASH :   VERIFY : GOOD HASH
+
+            458753 digits    dt =     0.004530300     mgs_dt =     0.076283813
+
+ 18    : 101319347521489631181871180955419575677904364785534734153556271229500522...
+  HASH :   VERIFY : GOOD HASH
+
+            917505 digits    dt =     0.006903431     mgs_dt =     0.113464886
+
+ 19    : 102656101821803870691874880152479261624337955400531648712157426502361982...
+  HASH :   VERIFY : GOOD HASH
+
+           1835009 digits    dt =     0.011043194     mgs_dt =     0.223388318
+
+ 20    : 105382752412485639792336970367394215723050667967153223407769045139957493...
+  HASH :   VERIFY : GOOD HASH
+
+           3670017 digits    dt =     0.015803116     mgs_dt =     0.408046123
+
+ 21    : 111055245060312479337387599322104717219887087374674476864142576249446157...
+  HASH :   VERIFY : GOOD HASH
+
+           7340033 digits    dt =     0.034592700     mgs_dt =     0.942673334
+
+ 22    : 123332674554060593423796301691791526848006608840455937686355778522287136...
+  HASH :   VERIFY : GOOD HASH
+
+          14680065 digits    dt =     0.074492028     mgs_dt =     2.175931378
+
+ 23    : 152109486126578253969503674230480553461400317991348472334256781297320434...
+  HASH :   VERIFY : GOOD HASH
+
+          29360129 digits    dt =     0.235323736     mgs_dt =     5.052957374
+
+ 24    : 231372957696917023161793815025878577023063163814372103031600923535124580...
+  HASH :   VERIFY : GOOD HASH
+
+          58720257 digits    dt =     0.476115296     mgs_dt =    11.705230318
+
+
+              total mpz_mul time          0.862827216 secs
+              total mpz_get_str time     20.747602686 secs
+              total openssl hash time     0.278007716 secs
+              total execute time         21.918985245 secs
+
+-------- compute and processing times --------
+  #         compute           string            openssl
+  1       0.000000000       0.000824474       0.002947386
+  2       0.000006044       0.000001430       0.000005552
+  3       0.000000314       0.000003932       0.000002339
+  4       0.000005255       0.000000923       0.000001955
+  5       0.000000348       0.000001216       0.000002349
+  6       0.000021583       0.000002757       0.000003114
+  7       0.000001232       0.000156100       0.000007888
+  8       0.000012355       0.000025545       0.000008148
+  9       0.000009020       0.000037205       0.000013251
+ 10       0.000006896       0.000103717       0.000024330
+ 11       0.000040603       0.000217325       0.000046718
+ 12       0.000087612       0.000619585       0.000090432
+ 13       0.000181846       0.001526334       0.000174816
+ 14       0.000376743       0.004213085       0.000344041
+ 15       0.000971773       0.012262582       0.000683214
+ 16       0.002301791       0.029630932       0.001363362
+ 17       0.004530300       0.076283813       0.003428907
+ 18       0.006903431       0.113464886       0.003659879
+ 19       0.011043194       0.223388318       0.004177906
+ 20       0.015803116       0.408046123       0.008341147
+ 21       0.034592700       0.942673334       0.016669157
+ 22       0.074492028       2.175931378       0.033346628
+ 23       0.235323736       5.052957374       0.067117817
+ 24       0.476115296      11.705230318       0.135547380
+------------------------------------------------
+real 21.93
+user 21.68
+sys 0.25
+
+

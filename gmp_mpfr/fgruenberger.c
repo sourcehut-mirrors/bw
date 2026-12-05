@@ -63,7 +63,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if defined(__sun) || defined(__sun__) || defined(__SVR4)
+#if defined(__sun) || defined(__sun__) || defined(__SVR4) || defined(__FreeBSD__)
 #include <strings.h>
 #endif
 
@@ -82,7 +82,16 @@ main ( int argc, char **argv )
 
     int j, loop_limit, err_clock;
 
+    /* these are flags to determine if the user selects
+     * either BLAKE2s256 or SHA256. Nothing else is
+     * tracked for hash algorithm
+     */
     int blake2s256 = 0;
+    int sha256 = 0;
+
+    /* the user may want ALL those digits */
+    int verbose_debug = 0;
+
     char hex_digest[EVP_MAX_MD_SIZE * 2 + 1];
     char *endptr = NULL;
 
@@ -117,8 +126,6 @@ main ( int argc, char **argv )
 
     /* If the user provides the blake2s256 hash algorithm choice then
      * we can verify easily.
-     *
-     * TODO : provide the SHA256 hash results also.
      */
     char *blake2s256_list[] =
     {
@@ -153,6 +160,41 @@ main ( int argc, char **argv )
         NULL
     };
 
+    /* same idea for the SHA256 hash data */
+    char *sha256_list[] =
+    {
+        "dfa73f9264a72c077893423f8b32c476cc359b753af2e8934decfd7d135ec2e1",
+        "fece3184f7bc208a250c75bd9f62b512f6175168bf566985d15b68483abbb238",
+        "65dfd14bef342a1942c57f8e82c4bd394c68fb92e93120feb75032844892094d",
+        "7b436771873ee2d172c48f81aed285d703426b88f0098bb962a0a5f438b8add0",
+        "8ceb545c53d8d412b8d623a72202c8a55fb814d58ae6a1bc7764e318a204daa1",
+        "d43b5682777ef008c8f40546f2bceeeeac7968203eaf8a1ee3d1e9ddcb136420",
+        "f733ceb5f51dec42db5c9d7b3acde44d0f6bf60c884070607eb28cdfb57837a1",
+        "d1b196cae7b318fb02b3f8c488313bef97c7d90b98a0d082d4a11caefe2687bd",
+        "f126641c88ae266a1ceaaa1bba2939823a96bd4c5da1e4389a379e5be8d61e9a",
+        "cd7e5ccca373890de5d3c205747d9f64c7e64bd2928146d906de0c4734827979",
+        "a1a150808b0362075366b4aa7f07867826743be106274564404c73e58b8c1973",
+        "8f8bd6496d89d066f720f9e450cceac2a60e4bb88a8a9eccffbe92d315481cbd",
+        "11f1d60cee4529709c6b3d92330a10ed76ce8650561deddda4bb9a30e4073d9b",
+        "9a1565e5591e9e99ba2715fcceaf6088cb4cef7f35976125c80a38e1211d67d4",
+        "778eca0f48c89be2db470340e87e198cb2da04fb47b52deba0bd9ad09fb593e2",
+        "db81829b71259b883abb3fc43c77369bd6541310bb49a1661b5036ee1ea545f9",
+        "335add106d6b5962db1fcb7868e556f0999749fcfd8ff661e92a7a87c931eef1",
+        "d5865b7c5859b3d0f71031a8ec7a7f71eda805719cc81a0840fbc4762174d03a",
+        "9a6e1a2eebf575ce1da5c0f7ab08f7e11e544fa669275d721c2f5a64157d1c8f",
+        "117cc7150c455a51554cf92dcd38e9e324f8fa09e9fc67bc0954092e38edc378",
+        "c2120efad1dcb445ee33b0913ef6b2777707416932b04fceda270b1cd5b846c6",
+        "6d294238faa66e6660294a9f07e68e7c519ec18b572a72f74a559d402ccb53bf",
+        "31a59ee88738893ff1828f7c9eb3c2cd5acca3c46cce6b19843dd876fc0696dc",
+        "4b64d101254611786e28ca7bad53b432d2f493456d589c648c3d70b77d7a95af",
+        "7aa94bd36e5e61d46ac3964723a1e28312b263aaad1c2ec99701dea1bdde20c8",
+        "0f0bb3a860c3de8a5ffdf3dc400a00464fb199896211bef2c36effd70b1f4f44",
+        "3192698990a444418acadca3c3f1e2cf66bed7dc940c431a49e9e9fe0911689c",
+        "97ebf74b3dfccaa31753d347cd64a8561ca90c98d82eda55e7a577fe00744ac1",
+        NULL
+    };
+
+
     /* We need a pile of stuff for the OpenSSL message digest calls */
     EVP_MD_CTX *mdctx;
     const EVP_MD *md;
@@ -166,24 +208,25 @@ main ( int argc, char **argv )
      *               the blake2s256 algorithm choice
      */
     if ( argc > 2 ) {
+        /* the user supplied hash algorithm either works or
+         * blows up with an error message 
+         */
         md = EVP_get_digestbyname(argv[2]);
         if (md == NULL) {
             fprintf(stderr,"FAIL : unknown message digest %s\n", argv[2]);
-            fprintf(stderr,"     : see line %i\n", __LINE__);
             return EXIT_FAILURE;
         }
         if (strcasecmp(argv[2], "blake2s256") == 0) {
             blake2s256 = 1;
         }
-        /* the user supplied hash algorithm either works or
-         * blows up with an error message 
-         * printf("INFO : user suggests \"%s\"\n",argv[2]);
-         */
+        if (strcasecmp(argv[2], "sha256") == 0) {
+            sha256 = 1;
+        }
     } else {
-        /* It may be more efficient to use BLAKE2s256 */
-        md = EVP_get_digestbyname("SHA256");
+        /* may be more efficient to enforce BLAKE2s256 */
+        md = EVP_get_digestbyname("BLAKE2s256");
         if (md == NULL) {
-            fprintf(stderr,"FAIL : EVP_get_digestbyname(\"SHA256\")\n");
+            fprintf(stderr,"FAIL : EVP_get_digestbyname(\"BLAKE2s256\")\n");
             return EXIT_FAILURE;
         }
     }
@@ -198,14 +241,10 @@ main ( int argc, char **argv )
     /* The LLVM/Clang compiler can be a real whiner about
      * things declared and not defined. Thus this is a way
      * to tell the compiler to shut up. */
-    tn_0.tv_sec = 0;
-    tn_0.tv_nsec = 0;
-    tn_1.tv_sec = 0;
-    tn_1.tv_nsec = 0;
-    tn_begin.tv_sec = 0;
-    tn_begin.tv_nsec = 0;
-    tn_end.tv_sec = 0;
-    tn_end.tv_nsec = 0;
+    tn_0.tv_sec = 0;     tn_0.tv_nsec = 0;
+    tn_1.tv_sec = 0;     tn_1.tv_nsec = 0;
+    tn_begin.tv_sec = 0; tn_begin.tv_nsec = 0;
+    tn_end.tv_sec = 0;   tn_end.tv_nsec = 0;
 
     /* B E W A R E  :  Linux has a sysinfo() call
      *
@@ -215,25 +254,31 @@ main ( int argc, char **argv )
         fprintf(stderr,"WARN : we may not have valid system info.\n");
     }
 
-
+    /* display the version information for libGMP */
     printf("GMP  library: %d.%d.%d\n",
             __GNU_MP_VERSION,
             __GNU_MP_VERSION_MINOR,
             __GNU_MP_VERSION_PATCHLEVEL );
     printf("-------------------------------------------------------------------\n");
 
+    /* carefully select a clock */
     errno = 0;
     clock_flag = CLOCK_MONOTONIC;
     err_clock = clock_gettime(clock_flag, &tn_begin);
+
     if ( err_clock != 0 ) {
-        fprintf(stderr,"FAIL : ");
+        fprintf(stderr,"FAIL : clock_gettime() returns error\n");
         if ( errno == ENOSYS ) {
-            fprintf(stderr,"clock_gettime() not supported\n");
+            perror("    ");
+            fprintf(stderr,"     : clock_gettime() returns ENOSYS\n");
+            fprintf(stderr,"     : clock_gettime() not supported\n");
             return EXIT_FAILURE;
         }
 
         if ( errno == EINVAL ) {
-            fprintf(stderr,"CLOCK_MONOTONIC not known\n");
+            fprintf(stderr,"WARN : CLOCK_MONOTONIC not known\n");
+            perror("    ");
+
             errno = 0;
             clock_flag = CLOCK_REALTIME;
             err_clock = clock_gettime(clock_flag, &tn_begin);
@@ -257,23 +302,29 @@ main ( int argc, char **argv )
         errno = 0;
         candidate_input = strtol(argv[1], &endptr, 10);
 
-        if ( ( errno == ERANGE ) || ( errno == EINVAL )
-             || ( endptr == argv[1] ) || ( *endptr != '\0' ) ) {
+        if ( ( errno == ERANGE )
+                || ( errno == EINVAL )
+                || ( endptr == argv[1] )
+                || ( *endptr != '\0' ) ) {
 
-            fprintf(stderr,"  WARN : loop limit not understood\n");
+            fprintf(stderr,"WARN : loop limit not understood\n");
 
-            if ( errno != 0 ) perror("     ");
+            if ( errno != 0 ) {
+                perror("    ");
+            };
 
-            fprintf(stderr,"       : we shall assume %i loops.\n",
+            fprintf(stderr,"     : shall assume %i loops.\n",
                                     DEFAULT_LOOP_COUNT );
 
             loop_limit = DEFAULT_LOOP_COUNT;
 
-        } else if ( ( candidate_input < 2 ) || ( candidate_input > 28 ) ) {
+        } else if ( ( candidate_input < 2 ) 
+                 || ( candidate_input > 28 ) ) {
 
-            fprintf(stderr,"  WARN : strange garbled input?\n");
-            fprintf(stderr,"       : we shall assume %i loops.\n",
-                                          DEFAULT_LOOP_COUNT );
+            fprintf(stderr,"WARN : strange number input?\n");
+            fprintf(stderr,"     : need 2 < loops < 28\n");
+            fprintf(stderr,"     : shall assume %i loops.\n",
+                                    DEFAULT_LOOP_COUNT );
 
             loop_limit = DEFAULT_LOOP_COUNT;
 
@@ -285,17 +336,21 @@ main ( int argc, char **argv )
 
     } else {
 
-        fprintf(stderr,"  WARN : no loop limit entered\n");
+        fprintf(stderr,"WARN : no loop limit entered\n");
 
 
-        fprintf(stderr,"       : we shall assume %i loops\n",
-                                         DEFAULT_LOOP_COUNT );
+        fprintf(stderr,"     : shall assume %i loops\n",
+                                   DEFAULT_LOOP_COUNT );
 
         loop_limit = DEFAULT_LOOP_COUNT;
 
     }
-
     fprintf(stderr,"\n");
+
+    if ( argc > 3 ) {
+        /* the user wants to see all the digits? */
+        verbose_debug = 1;
+    }
 
     mpz_inits(g0, g1, NULL);
     mpz_set_ui(g0, 10000001);
@@ -308,6 +363,7 @@ main ( int argc, char **argv )
         return EXIT_FAILURE;
     }
 
+    /* we tested for a valid clock above */
     err_clock = clock_gettime(clock_flag, &tn_0);
 
     /* Take note that this is g0 and not g1 */
@@ -316,7 +372,9 @@ main ( int argc, char **argv )
     err_clock = clock_gettime(clock_flag, &tn_1);
     err_clock = tdiff( &delta_time, tn_0, tn_1);
     /* no need to sum in the time as this is the
-     * first value processed */
+     * first value processed and thus we just
+     * ignore mpz_get_str_time here.
+     */
     mpz_get_str_time = delta_time.delta;
     mgst[0] = delta_time.delta;
 
@@ -327,15 +385,22 @@ main ( int argc, char **argv )
         return EXIT_FAILURE;
     } else {
         num_bytes = strlen(gmp_out_buf);
-        /* printf("INFO : mpz_get_str() returns %li bytes\n", (int)num_bytes); */
-
-        /* This is where OpenSSL can be used to get a SHA256
-         * hash or whatever the user asked for.
+        /* At some point in the past I was curious about how
+         * many bytes were processed. 
          *
-         * We will only output up to 72 chars of the data. */
+         *  printf("INFO : mpz_get_str() returns %li bytes\n",
+         *                    (int)num_bytes);
+         */
+
+        /* This is where OpenSSL can be used to get
+         * a hash of the number string.
+         *
+         * only output up to 72 chars of the data. */
         strncpy(prn_buf, gmp_out_buf, 72);
-        printf("  1    : %s\n", prn_buf);
-        /* slide in a dirty nul char at byte 0 */
+        printf("  1      : %s\n", prn_buf);
+
+        /* slide in a dirty nul char at byte 0 such
+         * that we may use it for the next number */
         prn_buf[0]='\0';
 
         err_clock = clock_gettime(clock_flag, &tn_0);
@@ -364,26 +429,51 @@ main ( int argc, char **argv )
         err_clock = clock_gettime(clock_flag, &tn_1);
         err_clock = tdiff( &delta_time, tn_0, tn_1);
         /* no need to sum in the time as this is the
-         * first value processed */
+         * first value processed and here we just
+         * ignore openssl_hash_time */
         openssl_hash_time = delta_time.delta;
         hash_t[0] = delta_time.delta;
 
-        printf("  HASH : ");
+        /* convert the md_value hash bytes into a trivial hex string */
+        for (k = 0; k < md_len; k++) {
+            sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+        }
+        hex_digest[md_len * 2] = '\0';
+
+        printf("  HASH   : %s\n", hex_digest);
+
         if ( blake2s256 ) {
-            for (k = 0; k < md_len; k++) {
-                sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
-            }
-            hex_digest[md_len * 2] = '\0';
+            /* special case where the index is hard coded to zero */
             if ( strcmp(hex_digest, blake2s256_list[0]) == 0 ) {
-                printf("  VERIFY : GOOD HASH\n");
+                printf("  VERIFY : GOOD BLAKE2s256 HASH\n");
             } else {
-                fprintf(stderr, "  FAIL   : HASH MISMATCH (expected %s)\n",
-                        blake2s256_list[0]);
+                fprintf(stderr, "  FAIL   : BLAKE2s256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             blake2s256_list[0]);
+
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
+        } else if ( sha256 ) {
+            if ( strcmp(hex_digest, sha256_list[0]) == 0 ) {
+                printf("  VERIFY : GOOD SHA256 HASH\n");
+            } else {
+                fprintf(stderr, "  FAIL   : SHA256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             sha256_list[0]);
+
                 EVP_MD_CTX_free(mdctx);
                 return EXIT_FAILURE;
             }
         }
-        printf("\n");
+
+        /* this is insane but possible if we really want
+         * to see ALL the digits */
+        if ( verbose_debug ) {
+            printf("  debug  : %s\n",gmp_out_buf);
+        }
         printf("    %14i digits\n\n", (int)num_bytes);
 
         free(gmp_out_buf);
@@ -392,35 +482,58 @@ main ( int argc, char **argv )
     }
 
     for ( j = 0; j < (loop_limit-1); j++ ) {
+        /* every loop will track time for multiple
+         * events. Not the least of which is the actual
+         * multiplication by libGMP
+         */
         err_clock = clock_gettime(clock_flag, &tn_0);
         mpz_mul(g1, g0, g0);
         err_clock = clock_gettime(clock_flag, &tn_1);
+
         err_clock = tdiff( &delta_time, tn_0, tn_1);
+
+        /* keep a record of the multiplication time */
         fg[j+1] = delta_time.delta;
+        /* sum in the multiplication time */
         mpz_mul_time += delta_time.delta;
 
-        /* Once upon a time we would output the whole nasty long
+        /*************************************************************
+         * Once upon a time we would output the whole nasty long
          * string of digits thus :
          *
          *      num_bytes = mpz_out_str(stdout, 10, g1);
          *
          * We do not do that anymore for reasons of sanity.
-         */
+         *************************************************************/
 
         err_clock = clock_gettime(clock_flag, &tn_0);
         gmp_out_buf = mpz_get_str(null_ptr, 10, g1);
         err_clock = clock_gettime(clock_flag, &tn_1);
+        /* we now have a string of digits in gmp_out_buf
+         * and that string may be MILLIONS of digits */
+
         err_clock = tdiff( &delta_time, tn_0, tn_1);
+        /* keep track of the string conversion time */
         mgst[j+1] = delta_time.delta;
+        /* sum that time into mpz_get_str_time */
         mpz_get_str_time += delta_time.delta;
 
+        /* get no more than 72 chars of that string */
         strncpy(prn_buf, gmp_out_buf, 72);
-        printf("%3i    : %s", j+2, prn_buf);
+        printf("  %3i    : %s", j+2, prn_buf);
         num_bytes = strlen(gmp_out_buf);
         if (num_bytes>72) printf("...");
         printf("\n");
+
+        /* again we slap in a dirty NUL char into
+         * prn_buf[0] so we can use it in the loop */
         prn_buf[0]='\0';
 
+        /* Now we try to get the full numerical data
+         * hash signature for whatever hash algorithm
+         * the user selected. We have the ability to
+         * verify BLAKE2s256 and SHA256.
+         */
         err_clock = clock_gettime(clock_flag, &tn_0);
 
         if (!EVP_DigestInit_ex2(mdctx, md, NULL)) {
@@ -430,6 +543,10 @@ main ( int argc, char **argv )
             return EXIT_FAILURE;
         }
 
+        /* here we compute the hash for all the digits that
+         * are in gmp_out_buf and again there may be many
+         * millions of digits
+         */
         if (!EVP_DigestUpdate(mdctx, gmp_out_buf, num_bytes)) {
             fprintf(stderr,"FAIL : EVP_DigestUpdate()\n");
             fprintf(stderr,"     : see line %i\n", __LINE__);
@@ -437,6 +554,9 @@ main ( int argc, char **argv )
             return EXIT_FAILURE;
         }
 
+        /* we need the message digest value to process as
+         * a string of bytes later
+         */
         if (!EVP_DigestFinal_ex(mdctx, md_value, &md_len)) {
             fprintf(stderr,"FAIL : EVP_DigestFinal_ex()\n");
             fprintf(stderr,"     : see line %i\n", __LINE__);
@@ -444,37 +564,59 @@ main ( int argc, char **argv )
             return EXIT_FAILURE;
         }
 
+        /* how long did it take to process the hash ? */
         err_clock = clock_gettime(clock_flag, &tn_1);
         err_clock = tdiff( &delta_time, tn_0, tn_1);
+        /* sum that time into our total openssl_hash_time */
         openssl_hash_time += delta_time.delta;
+        /* keep a record of that time in an array */
         hash_t[j+1] = delta_time.delta;
 
-        printf("  HASH : ");
+        /* convert the md_value hash bytes into a trivial hex string */
+        for (k = 0; k < md_len; k++) {
+            sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+        }
+        hex_digest[md_len * 2] = '\0';
+
+        printf("  HASH   : %s\n", hex_digest);
+
         if ( blake2s256 ) {
-            for (k = 0; k < md_len; k++) {
-                sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
-            }
-            hex_digest[md_len * 2] = '\0';
-            if ( strcmp(hex_digest, blake2s256_list[j + 1]) == 0 ) {
-                printf("  VERIFY : GOOD HASH\n");
+            if ( strcmp(hex_digest, blake2s256_list[j+1]) == 0 ) {
+                printf("  VERIFY : GOOD BLAKE2s256 HASH\n");
             } else {
-                fprintf(stderr, "  FAIL   : HASH MISMATCH at step %d (expected %s)\n",
-                     j + 2, blake2s256_list[j + 1]);
+                fprintf(stderr, "  FAIL   : BLAKE2s256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             blake2s256_list[j+1]);
+
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
+        } else if ( sha256 ) {
+            if ( strcmp(hex_digest, sha256_list[j+1]) == 0 ) {
+                printf("  VERIFY : GOOD SHA256 HASH\n");
+            } else {
+                fprintf(stderr, "  FAIL   : SHA256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             sha256_list[j+1]);
+
                 EVP_MD_CTX_free(mdctx);
                 return EXIT_FAILURE;
             }
         }
-        printf("\n");
-        printf("    %14i digits    dt = %15.9f     mgs_dt = %15.9f\n\n",
-                           (int)num_bytes, fg[j+1], mgst[j+1]);
 
-        if ( argc > 3 ) {
-            printf("\n\ndebug : %s\n\n",gmp_out_buf);
+        /* this is insane but possible if we really want
+         * to see ALL the digits */
+        if ( verbose_debug ) {
+            printf("  debug  : %s\n",gmp_out_buf);
         }
+        printf("    %14i digits\n\n", (int)num_bytes);
 
         free(gmp_out_buf);
         gmp_out_buf = NULL;
 
+        /* get ready for the next square operation */
         mpz_set(g0, g1);
 
     }
@@ -483,9 +625,11 @@ main ( int argc, char **argv )
     free(prn_buf);
     prn_buf = NULL;
 
+    /* get the total time */
     err_clock = clock_gettime(clock_flag, &tn_end);
     err_clock = tdiff( &delta_time, tn_begin, tn_end);
 
+    /* report all the accumulated time events tracked */
     printf ("\n              total mpz_mul time      %15.9f secs\n",
                                        mpz_mul_time);
 
@@ -498,6 +642,7 @@ main ( int argc, char **argv )
     printf ("              total execute time      %15.9f secs\n",
                                        delta_time.delta);
 
+    /* report all the events per loop */
     printf("\n-------- compute and processing times --------\n");
     printf("  #         compute           string            openssl\n");
     for (j = 0; j < loop_limit; j++ ) {
