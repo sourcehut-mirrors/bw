@@ -1,0 +1,24 @@
+
+oberon$ echo $CC
+/opt/bw/bin/gcc
+oberon$ echo $CFLAGS
+-m64 -O3 -march=native -mieee-fp -malign-double -m128bit-long-double -mstackrealign -mpreferred-stack-boundary=8 -Wl,-rpath=/home/dclarke/local/lib,-enable-new-dtags
+oberon$ echo $CPPFLAGS
+-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -D_XOPEN_SOURCE=600
+
+oberon$ echo $LD_RUNPATH
+/home/dclarke/local/lib
+
+on a local linux system I hit funny problems 
+
+oberon$ 
+oberon$ $CC $CFLAGS $CPPFLAGS -I../sysinfo -c -o sysinfo.o ../sysinfo/sysinfo.c
+oberon$ $CC $CFLAGS $CPPFLAGS -I../sysinfo -c -o endian.o ../sysinfo/endian.c 
+oberon$ $CC $CFLAGS $CPPFLAGS -I../time_and_date -c -o tdiff.o ../time_and_date/tdiff.c
+oberon$ $CC $CFLAGS $CPPFLAGS -I../sysinfo -I../time_and_date -I/home/dclarke/local/include -c -o fgruenberger.o fgruenberger.c
+fgruenberger.c: In function 'main':
+fgruenberger.c:219:13: error: implicit declaration of function 'strcasecmp' [-Wimplicit-function-declaration]
+  219 |         if (strcasecmp(argv[2], "blake2s256") == 0) {
+      |             ^~~~~~~~~~
+oberon$ 
+
