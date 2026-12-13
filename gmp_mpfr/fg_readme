@@ -1,0 +1,46 @@
+
+hydra$ envv
+BLOCKSIZE=K
+CC=/usr/bin/cc
+CFLAGS=-O2 -fomit-frame-pointer -m64 -mtune=sandybridge -march=sandybridge -mno-avx
+COLUMNS=132
+CPPFLAGS=-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+CXX=/usr/bin/CC
+EDITOR=/usr/bin/vi
+ENV=/home/dclarke/.shrc
+HOME=/home/dclarke
+LANG=en_US.UTF-8
+LC_TIME=C
+LINES=43
+LOGNAME=dclarke
+MAIL=/var/mail/dclarke
+MANPATH=:/opt/schily/share/man
+MM_CHARSET=en_US.UTF-8
+OLDPWD=/home/dclarke/pgm/bw
+PAGER=/usr/bin/more
+PATH=/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin:/opt/schily/bin
+PWD=/home/dclarke/pgm/bw/gmp_mpfr
+SHELL=/bin/sh
+SRC=/mnt/users/dclarke/src
+TERM=xterm
+TMPDIR=/var/tmp/dclarke
+TZ=GMT0
+USER=dclarke
+VISUAL=/usr/bin/vi
+XTERM_LOCALE=en_US.UTF-8
+hydra$ 
+hydra$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 -c -o sysinfo.o ../sysinfo/sysinfo.c 
+hydra$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 -c -o endian.o  ../sysinfo/endian.c 
+hydra$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 -I../time_and_date -c -o tdiff.o   ../time_and_date/tdiff.c
+hydra$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -D_XOPEN_SOURCE=600 -I/home/dclarke/local/include \
+> -I../time_and_date -I../sysinfo -c -o fg.o fg.c 
+hydra$ 
+
+hydra$ 
+hydra$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -L/home/dclarke/local/lib \
+> -Wl,-rpath=/home/dclarke/local/lib,-enable-new-dtags \
+> -o fg fg.o sysinfo.o endian.o tdiff.o -lgmp -lcrypto -lm
+hydra$ 
+
