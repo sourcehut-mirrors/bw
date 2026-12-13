@@ -110,10 +110,16 @@ main ( int argc, char **argv )
     tdiff_type delta_time;
 
     /* for the sake of plotting a graph we shall track the compute
-     * times per iteration */
-    double fg[29], mgst[29], hash_t[29];
+     * times per iteration
+     *
+     * be careful of name collision with mpz_export
+     */
+    double fg[29], mgst[29], mpz_export_t[29];
+    double hash_t[29], mpz_export_hash_t[29];
     double mpz_mul_time = 0.0;
     double mpz_get_str_time = 0.0;
+    double mpz_export_time = 0.0;
+    double mpz_export_hash_time = 0.0;
     double openssl_hash_time = 0.0;
 
     /* We really just square a number over and over. However we
@@ -570,9 +576,19 @@ main ( int argc, char **argv )
          */
         bin_bytes = 0;
 
+        mpz_export_t[0] = 0.0;
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        /* why would I cast the void * ?? 
+         *
+         * fuk it .. it works
+         * */
         gmp_bin_buf = (unsigned char *)mpz_export(NULL,
                                                   &bin_bytes,
                                                   1, 1, 1, 0, g0);
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
 
         if (gmp_bin_buf == NULL) {
             fprintf(stderr, "FAIL : mpz_export()\n");
@@ -580,7 +596,14 @@ main ( int argc, char **argv )
             return EXIT_FAILURE;
         }
 
-        printf("    %14zu binary bytes\n", bin_bytes);
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        /* no need to sum in the export time as this
+         * is the first value processed and here we
+         * just ignore the delta time. Mostly. */
+        mpz_export_time = delta_time.delta;
+        mpz_export_t[0] = delta_time.delta;
+
+        printf("INFO : mpz_export %14zu binary bytes\n", bin_bytes);
 
         /* gmp_bin_buf[0 .. bin_bytes - 1] holds the exact same
          * big-endian byte sequence on x86_64, SPARC, POWER, ARM
@@ -588,7 +611,48 @@ main ( int argc, char **argv )
          *
          * We can hash it directly with 
          *      EVP_DigestUpdate(mdctx, gmp_bin_buf, bin_bytes)
+         *
+         * TODO : yeah ... I will get to that.
+         *
+         * k track with mpz_export_hash_t[j] and mpz_export_hash_time
+         *
          */
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        if (!EVP_DigestInit_ex2(mdctx, md, NULL)) {
+            fprintf(stderr,"FAIL : EVP_DigestInit_ex2()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestUpdate(mdctx, gmp_bin_buf, bin_bytes)) {
+            fprintf(stderr,"FAIL : EVP_DigestUpdate()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestFinal_ex(mdctx, md_value, &md_len)) {
+            fprintf(stderr,"FAIL : EVP_DigestFinal_ex()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        mpz_export_time = delta_time.delta;
+        mpz_export_t[0] = delta_time.delta;
+
+        /* convert the md_value hash bytes into a trivial hex string */
+        for (k = 0; k < md_len; k++) {
+            sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+        }
+        hex_digest[md_len * 2] = '\0';
+
+        printf("    BINHASH  : %s\n\n", hex_digest);
 
         free(gmp_bin_buf);
         gmp_bin_buf = NULL;
@@ -744,25 +808,29 @@ main ( int argc, char **argv )
     err_clock = tdiff( &delta_time, tn_begin, tn_end);
 
     /* report all the accumulated time events tracked */
-    printf ("\n              total mpz_mul time      %15.9f secs\n",
+    printf ("\n              total mpz_mul time       %15.9f secs\n",
                                        mpz_mul_time);
 
-    printf ("              total mpz_get_str time  %15.9f secs\n",
+    printf ("              total mpz_get_str time   %15.9f secs\n",
                                        mpz_get_str_time);
 
-    printf ("              total openssl hash time %15.9f secs\n",
+    printf ("              total openssl hash time  %15.9f secs\n",
                                        openssl_hash_time);
 
-    printf ("              total execute time      %15.9f secs\n",
+    printf ("              total binary export time %15.9f secs\n",
+                                       mpz_export_time);
+
+    printf ("              total execute time       %15.9f secs\n",
                                        delta_time.delta);
 
-    /* report all the events per loop */
+    /* report all the events per loop and now we have exports */
     printf("\n-------- compute and processing times --------\n");
-    printf("  #         compute           string            openssl\n");
+    printf("  #         compute           string            openssl           export\n");
     for (j = 0; j < loop_limit; j++ ) {
 
-        printf ("%3i   %15.9f   %15.9f   %15.9f\n",
-                                    j+1,fg[j],mgst[j],hash_t[j]);
+        /* sort out the format stuff later */
+        printf ("%3i   %15.9f   %15.9f   %15.9f   %15.9f\n",
+                                    j+1,fg[j],mgst[j],hash_t[j],mpz_export_t[j]);
 
     }
     printf("------------------------------------------------\n");
