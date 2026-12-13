@@ -581,8 +581,6 @@ main ( int argc, char **argv )
         err_clock = clock_gettime(clock_flag, &tn_0);
 
         /* why would I cast the void * ?? 
-         *
-         * fuk it .. it works
          * */
         gmp_bin_buf = (unsigned char *)mpz_export(NULL,
                                                   &bin_bytes,
@@ -603,7 +601,7 @@ main ( int argc, char **argv )
         mpz_export_time = delta_time.delta;
         mpz_export_t[0] = delta_time.delta;
 
-        printf("INFO : mpz_export %14zu binary bytes\n", bin_bytes);
+        printf("    INFO : mpz_export %14zu binary bytes\n", bin_bytes);
 
         /* gmp_bin_buf[0 .. bin_bytes - 1] holds the exact same
          * big-endian byte sequence on x86_64, SPARC, POWER, ARM
@@ -652,7 +650,7 @@ main ( int argc, char **argv )
         }
         hex_digest[md_len * 2] = '\0';
 
-        printf("    BINHASH  : %s\n\n", hex_digest);
+        printf("BINHASH  : %s\n\n", hex_digest);
 
         free(gmp_bin_buf);
         gmp_bin_buf = NULL;
@@ -793,6 +791,70 @@ main ( int argc, char **argv )
 
         free(gmp_out_buf);
         gmp_out_buf = NULL;
+
+        /* try to use the mpz_export() */
+        bin_bytes = 0;
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        /* why would I cast the void * ?? 
+         * */
+        gmp_bin_buf = (unsigned char *)mpz_export(NULL,
+                                                  &bin_bytes,
+                                                  1, 1, 1, 0, g1);
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
+
+        if (gmp_bin_buf == NULL) {
+            fprintf(stderr, "FAIL : mpz_export()\n");
+            free(gmp_out_buf);
+            return EXIT_FAILURE;
+        }
+
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        mpz_export_time+= delta_time.delta;
+        mpz_export_t[j+1] = delta_time.delta;
+
+        printf("    INFO : mpz_export %14zu binary bytes\n", bin_bytes);
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        if (!EVP_DigestInit_ex2(mdctx, md, NULL)) {
+            fprintf(stderr,"FAIL : EVP_DigestInit_ex2()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestUpdate(mdctx, gmp_bin_buf, bin_bytes)) {
+            fprintf(stderr,"FAIL : EVP_DigestUpdate()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestFinal_ex(mdctx, md_value, &md_len)) {
+            fprintf(stderr,"FAIL : EVP_DigestFinal_ex()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        mpz_export_time+= delta_time.delta;
+        mpz_export_t[j+1] = delta_time.delta;
+
+        /* convert the md_value hash bytes into a trivial hex string */
+        for (k = 0; k < md_len; k++) {
+            sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+        }
+        hex_digest[md_len * 2] = '\0';
+
+        printf("BINHASH  : %s\n\n", hex_digest);
+
+        free(gmp_bin_buf);
+        gmp_bin_buf = NULL;
 
         /* get ready for the next square operation */
         mpz_set(g0, g1);
