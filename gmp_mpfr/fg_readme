@@ -1,3 +1,49 @@
+a
+
+on Linux ( oberon ) : 
+
+oberon$ 
+oberon$ echo $CC
+/opt/bw/bin/gcc
+oberon$ echo $CFLAGS
+-O2 -fomit-frame-pointer -m64 -mtune=haswell -march=haswell
+oberon$ echo $CPPFLAGS
+-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+oberon$ 
+oberon$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -c -o sysinfo.o ../sysinfo/sysinfo.c 
+oberon$ 
+oberon$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -c -o endian.o  ../sysinfo/endian.c 
+oberon$ 
+oberon$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -I../time_and_date -c -o tdiff.o   ../time_and_date/tdiff.c
+oberon$ 
+oberon$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -D_XOPEN_SOURCE=600 -I/home/dclarke/local/include \
+> -I../time_and_date -I../sysinfo -c -o fg.o fg.c 
+oberon$ 
+oberon$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -L/home/dclarke/local/lib \
+> -Wl,-rpath=/home/dclarke/local/lib,-enable-new-dtags \
+> -o fg fg.o sysinfo.o endian.o tdiff.o -lgmp -lcrypto -lm
+oberon$ 
+
+
+oberon$ 
+oberon$ objdump -p fg | grep -E 'NEED|NAME|PATH'
+  NEEDED               libgmp.so.10
+  NEEDED               libcrypto.so.3
+  NEEDED               libm.so.6
+  NEEDED               libc.so.6
+  RUNPATH              /home/dclarke/local/lib
+  VERNEED              0x0000000000000b90
+  VERNEEDNUM           0x0000000000000003
+oberon$ 
+
+
+
+------------------ FreeBSD on hydra ----------------
 
 hydra$ envv
 BLOCKSIZE=K
