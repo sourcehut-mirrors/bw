@@ -216,6 +216,57 @@ main ( int argc, char **argv )
         NULL
     };
 
+    /* same idea for the SHA256 binary export (mpz_export) hash data */
+    char *bin_sha256_list[] =
+    {
+        "064985b5c45c34331e8acd15d5d1266437e6a4f6ea614e6b11e76421bd147424",
+        "61d021067d8676d477979b4f3679f4e56d42fc3158cc6c20a4ef455a99f7bb70",
+        "b3dab7437db67a6ac65ebae017d0bfe3bf42ed40b58a2e6be4c356cddba06cab",
+        "3288f6fcd3e47e65f3d5119e87b7810c10a4635ebcb5fca4490ee4761f141f37",
+        "2eca1968364811904b21f553c74906187929c8f14f6e9b5caf89e17a13a609d0",
+        "f4a2e58504ee2e4c4dd28f6f23ea49450472b2a625b467d383acae81303690a4",
+        "622750d0bcb25783e57c36bb8a3cfef6dff000fe8f645f258662edee2d017c3b",
+        "ef9050d8b4d868916d55deebcf54a24849c3982a5accd53af0a26d55763341fe",
+        "d5623b4725745f70b825760d888513724f040c004887bf29d5ffff1ce0fc5e4f",
+        "8e59e25ac5c8b01f22109f97593779a5cde4a4d7c7b5b31e0d1348bb637b12c1",
+        "cfbc2cd55ac77e6fb5e9a80f768c0352df6af3a482db8d975a82cec27fd50cc4",
+        "508a821e01cb89b8145bf5d4002f53ed02aa65a97a8a9f4fbfdeefb138ca6b6a",
+        "661595e02a20d63712836d764f41b88f18b885c378fa8e5967cdd9b93df4aab0",
+        "5301f4f516387c608b91cddebec46de70512a50893c48970602a2b6f3f8613ed",
+        "29681127b245278e2d8a0e137b7d45a3452f6904b60befe58e6216140a355533",
+        "a2b231f56d07e928081b5497423dc4bd0c487c63083a2c04a5656f909da50ec1",
+        "8a13403b8650e9e208ac7bce2ce584f8846a8303fef1d63391c70e2c43200dfb",
+        "6f69f897a60532da09f597d2c3b3eeffb49e67c9f0441f2b605c18a1397ce5b0",
+        "f2920050d15665901c3f398ff57a6d72a59506ddcc75b973aa9729ce9bf2fc1b",
+        "0aababc989b42edc1ee45023b1aa2fd3b9e331dfa0f46b364b5234511b516f64",
+        "278d000c01bbd4aff7535585fe615fed6631910d2af533c4802ca112df04f2b1",
+        "586d878a40bbfdd4f3f0123e0baf030184c3f25f9e494b12f9b9e9c1999c061e",
+        "2cc28b4d2ee715727e10d38a13bf64aada3722c0d6f72947b43924f68099bcea",
+        "1a9c8c5f4ee5f4d373e1728535ce04edeb5ccef0e413889618f153d22c09c003",
+        "7ddc4e60b10741c63758f6770ba16c2b99b7439a2698d0bc29b46ce3ba1bd6b9",
+        "2f057d1d35ac1d2f2a8735932b0b2af78f30d8244986f8e599b64d6cd7443aee",
+        "b65ce9421688f2b8a2af31627cbf6ad78d8f49410b8aa838c70a856ad1aa78a3",
+        "a6a1f922e3fd882cfe07a51867f15307428cc250c58aab53b3f045dc0e9c5edc",
+        NULL
+    };
+
+    /* the above data can be verified with a small Python script which
+     * will just thrash for hours and hours and hours ...
+     *
+     * admsys@neptune:~$ /usr/bin/time -p python3 -c '
+     * > import hashlib
+     * > x = 10000001
+     * > for i in range(1, 28):
+     * >     b = x.to_bytes((x.bit_length() + 7) // 8, "big")
+     * >     print(f"{i:2d}: {hashlib.sha256(b).hexdigest()} ({len(b)} bytes)")
+     * >     x *= x
+     * > '
+     *  1: 064985b5c45c34331e8acd15d5d1266437e6a4f6ea614e6b11e76421bd147424 (3 bytes)
+     *  2: 61d021067d8676d477979b4f3679f4e56d42fc3158cc6c20a4ef455a99f7bb70 (6 bytes)
+     * .
+     * .
+     * . etc etc etc
+     */
 
     /* We need a pile of stuff for the OpenSSL message digest calls */
     EVP_MD_CTX *mdctx;
@@ -651,7 +702,23 @@ main ( int argc, char **argv )
         }
         hex_digest[md_len * 2] = '\0';
 
-        printf("BINHASH  : %s\n\n", hex_digest);
+        printf("BINHASH  : %s\n", hex_digest);
+        if ( sha256 ) {
+            if ( strcmp(hex_digest, bin_sha256_list[0]) == 0 ) {
+                printf("  VERIFY : GOOD BIN SHA256 HASH\n\n");
+            } else {
+                fprintf(stderr, "  FAIL   : BIN SHA256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             bin_sha256_list[0]);
+
+                free(gmp_bin_buf);
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
+        } else {
+            printf("\n");
+        }
 
         /* we are not tracking the free() call time here */
         free(gmp_bin_buf);
@@ -853,7 +920,24 @@ main ( int argc, char **argv )
         }
         hex_digest[md_len * 2] = '\0';
 
-        printf("BINHASH  : %s\n\n", hex_digest);
+        printf("BINHASH  : %s\n", hex_digest);
+        if ( sha256 ) {
+            if ( strcmp(hex_digest, bin_sha256_list[j+1]) == 0 ) {
+                printf("  VERIFY : GOOD BIN SHA256 HASH\n\n");
+            } else {
+
+                fprintf(stderr, "  FAIL   : BIN SHA256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             bin_sha256_list[j+1]);
+
+                free(gmp_bin_buf);
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
+        } else {
+            printf("\n");
+        }
 
         free(gmp_bin_buf);
         gmp_bin_buf = NULL;
