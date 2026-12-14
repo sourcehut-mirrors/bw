@@ -1,7 +1,7 @@
 
 /*
- * fgruenberger.c    An implementation of the Fred Gruenberger
- *                   loop as presented in 1984 :
+ * fg.c    An implementation of the Fred Gruenberger
+ *         loop as presented in 1984 :
  *
  *            JOURNAL ARTICLE : COMPUTER RECREATIONS
  *
@@ -74,6 +74,7 @@
 #include "tdiff.h"
 #include "sysinfo.h"
 
+/* a custom hack way to compare strings */
 static int
 ascii_strcasecmp(const char *s1, const char *s2);
 
@@ -85,31 +86,49 @@ main ( int argc, char **argv )
 
     /* these are flags to determine if the user selects
      * either BLAKE2s256 or SHA256. Nothing else is
-     * tracked for hash algorithm
+     * tracked for hash algorithms.
+     *
+     * Note that some hardware has an implementation of
+     * the SHA256 hash algorithm and thus it may be very
+     * fast.
      */
     int blake2s256 = 0;
     int sha256 = 0;
 
-    /* the user may want ALL those digits */
+    /* The user may want ALL those digits */
     int verbose_debug = 0;
 
+    /* we need to deal with hash algorithm output */
     char hex_digest[EVP_MAX_MD_SIZE * 2 + 1];
     char *endptr = NULL;
 
     size_t num_bytes;
     long candidate_input;
+
+    /* clock stuff */
     struct timespec tn_begin, tn_0, tn_1, tn_end;
     tdiff_type delta_time;
 
-    /* for the sake of plotting a graph we shall track the compute
-     * times per iteration */
-    double fg[29], mgst[29], hash_t[29];
+    /* for the sake of plotting a graph we shall track
+     * various delta times per iteration
+     *
+     * be careful of name collision with mpz_export
+     */
+    double fg[29], mgst[29], mpz_export_t[29];
+    double hash_t[29], mpz_export_hash_t[29];
+
     double mpz_mul_time = 0.0;
     double mpz_get_str_time = 0.0;
+    double mpz_export_time = 0.0;
+    double mpz_export_hash_time = 0.0;
     double openssl_hash_time = 0.0;
 
+    /* We really just square a number over and over. However we
+     * do need to keep that data somewhere. */
     mpz_t g0, g1;
     char *gmp_out_buf = NULL;
+    unsigned char *gmp_bin_buf = NULL;
+    size_t bin_bytes = 0;
 
     /* The libGMP call to create the char string output requires
      * a NULL *char ptr as a parameter. Otherwise weird things
@@ -126,7 +145,9 @@ main ( int argc, char **argv )
     clockid_t clock_flag;
 
     /* If the user provides the blake2s256 hash algorithm choice then
-     * we can verify easily.
+     * we can verify easily. The idea here is that we may use a trivial
+     * implementation of the BLAKE2 algorithm and avoid the need to
+     * link with OpenSSL.
      */
     char *blake2s256_list[] =
     {
@@ -195,6 +216,57 @@ main ( int argc, char **argv )
         NULL
     };
 
+    /* same idea for the SHA256 binary export (mpz_export) hash data */
+    char *bin_sha256_list[] =
+    {
+        "064985b5c45c34331e8acd15d5d1266437e6a4f6ea614e6b11e76421bd147424",
+        "61d021067d8676d477979b4f3679f4e56d42fc3158cc6c20a4ef455a99f7bb70",
+        "b3dab7437db67a6ac65ebae017d0bfe3bf42ed40b58a2e6be4c356cddba06cab",
+        "3288f6fcd3e47e65f3d5119e87b7810c10a4635ebcb5fca4490ee4761f141f37",
+        "2eca1968364811904b21f553c74906187929c8f14f6e9b5caf89e17a13a609d0",
+        "f4a2e58504ee2e4c4dd28f6f23ea49450472b2a625b467d383acae81303690a4",
+        "622750d0bcb25783e57c36bb8a3cfef6dff000fe8f645f258662edee2d017c3b",
+        "ef9050d8b4d868916d55deebcf54a24849c3982a5accd53af0a26d55763341fe",
+        "d5623b4725745f70b825760d888513724f040c004887bf29d5ffff1ce0fc5e4f",
+        "8e59e25ac5c8b01f22109f97593779a5cde4a4d7c7b5b31e0d1348bb637b12c1",
+        "cfbc2cd55ac77e6fb5e9a80f768c0352df6af3a482db8d975a82cec27fd50cc4",
+        "508a821e01cb89b8145bf5d4002f53ed02aa65a97a8a9f4fbfdeefb138ca6b6a",
+        "661595e02a20d63712836d764f41b88f18b885c378fa8e5967cdd9b93df4aab0",
+        "5301f4f516387c608b91cddebec46de70512a50893c48970602a2b6f3f8613ed",
+        "29681127b245278e2d8a0e137b7d45a3452f6904b60befe58e6216140a355533",
+        "a2b231f56d07e928081b5497423dc4bd0c487c63083a2c04a5656f909da50ec1",
+        "8a13403b8650e9e208ac7bce2ce584f8846a8303fef1d63391c70e2c43200dfb",
+        "6f69f897a60532da09f597d2c3b3eeffb49e67c9f0441f2b605c18a1397ce5b0",
+        "f2920050d15665901c3f398ff57a6d72a59506ddcc75b973aa9729ce9bf2fc1b",
+        "0aababc989b42edc1ee45023b1aa2fd3b9e331dfa0f46b364b5234511b516f64",
+        "278d000c01bbd4aff7535585fe615fed6631910d2af533c4802ca112df04f2b1",
+        "586d878a40bbfdd4f3f0123e0baf030184c3f25f9e494b12f9b9e9c1999c061e",
+        "2cc28b4d2ee715727e10d38a13bf64aada3722c0d6f72947b43924f68099bcea",
+        "1a9c8c5f4ee5f4d373e1728535ce04edeb5ccef0e413889618f153d22c09c003",
+        "7ddc4e60b10741c63758f6770ba16c2b99b7439a2698d0bc29b46ce3ba1bd6b9",
+        "2f057d1d35ac1d2f2a8735932b0b2af78f30d8244986f8e599b64d6cd7443aee",
+        "b65ce9421688f2b8a2af31627cbf6ad78d8f49410b8aa838c70a856ad1aa78a3",
+        "a6a1f922e3fd882cfe07a51867f15307428cc250c58aab53b3f045dc0e9c5edc",
+        NULL
+    };
+
+    /* the above data can be verified with a small Python script which
+     * will just thrash for hours and hours and hours ...
+     *
+     * admsys@neptune:~$ /usr/bin/time -p python3 -c '
+     * > import hashlib
+     * > x = 10000001
+     * > for i in range(1, 28):
+     * >     b = x.to_bytes((x.bit_length() + 7) // 8, "big")
+     * >     print(f"{i:2d}: {hashlib.sha256(b).hexdigest()} ({len(b)} bytes)")
+     * >     x *= x
+     * > '
+     *  1: 064985b5c45c34331e8acd15d5d1266437e6a4f6ea614e6b11e76421bd147424 (3 bytes)
+     *  2: 61d021067d8676d477979b4f3679f4e56d42fc3158cc6c20a4ef455a99f7bb70 (6 bytes)
+     * .
+     * .
+     * . etc etc etc
+     */
 
     /* We need a pile of stuff for the OpenSSL message digest calls */
     EVP_MD_CTX *mdctx;
@@ -251,6 +323,8 @@ main ( int argc, char **argv )
     /* B E W A R E  :  Linux has a sysinfo() call
      *
      *  TODO :     How to deal with that crap ?
+     *
+     *  We likely need an ifdef of some sort.
      */
     if ( sysinfo(VERBOSE) == SYSINFO_FAIL ) {
         fprintf(stderr,"WARN : we may not have valid system info.\n");
@@ -301,6 +375,7 @@ main ( int argc, char **argv )
     }
 
     if ( argc > 1 ) {
+        /* figure out if the user gave us a loop limit number */
         errno = 0;
         candidate_input = strtol(argv[1], &endptr, 10);
 
@@ -320,11 +395,11 @@ main ( int argc, char **argv )
 
             loop_limit = DEFAULT_LOOP_COUNT;
 
-        } else if ( ( candidate_input < 2 ) 
-                 || ( candidate_input > 28 ) ) {
+        } else if (    ( candidate_input < 2 ) 
+                    || ( candidate_input > 28 ) ) {
 
             fprintf(stderr,"WARN : strange number input?\n");
-            fprintf(stderr,"     : need 2 < loops < 28\n");
+            fprintf(stderr,"     : need 2 <= loops <= 28\n");
             fprintf(stderr,"     : shall assume %i loops.\n",
                                     DEFAULT_LOOP_COUNT );
 
@@ -350,7 +425,11 @@ main ( int argc, char **argv )
     fprintf(stderr,"\n");
 
     if ( argc > 3 ) {
-        /* the user wants to see all the digits? */
+        /********************************************************
+         *                 W A R N I N G                        *
+         *                                                      *
+         *        the user wants to see all the digits?         *
+         ********************************************************/
         verbose_debug = 1;
     }
 
@@ -376,6 +455,12 @@ main ( int argc, char **argv )
     /* no need to sum in the time as this is the
      * first value processed and thus we just
      * ignore mpz_get_str_time here.
+     *
+     *
+     *     T H I S    I S    S T U P I D    S L O W
+     *
+     *           need to embrace mpz_export()
+     *
      */
     mpz_get_str_time = delta_time.delta;
     mgst[0] = delta_time.delta;
@@ -480,6 +565,164 @@ main ( int argc, char **argv )
 
         free(gmp_out_buf);
         gmp_out_buf = NULL;
+
+
+        /* Export canonical cross-platform big-endian
+         * byte stream (1-byte words)
+         *
+         * https://gmplib.org/manual/Integer-Import-and-Export.html 
+         *
+         * Function: void * mpz_export (void *rop,
+         *                              size_t *countp,
+         *                              int order, size_t size,
+         *                              int endian, size_t nails,
+         *                              const mpz_t op)
+         *
+         *   Fill rop with word data from op.
+         *
+         *   The parameters specify the format of the data produced.
+         *   Each word will be size bytes and order can be 1 for most
+         *   significant word first or -1 for least significant first.
+         *    
+         *   Within each word endian can be 1 for most significant byte
+         *   first, -1 for least significant first, or 0 for the native
+         *   endianness of the host CPU.
+         *   
+         *   The most significant nails bits of each word are unused and
+         *   set to zero, this can be 0 to produce full words.
+         *
+         *   The number of words produced is written to *countp, or countp
+         *   can be NULL to discard the count.
+         *  
+         *   rop must have enough space for the data, or if rop is NULL then
+         *   a result array of the necessary size is allocated using the
+         *   current GMP allocation function (see Custom Allocation).
+         *   In either case the return value is the destination used, either
+         *   rop or the allocated block.
+         *
+         *   If op is non-zero then the most significant word produced
+         *   will be non-zero. If op is zero then the count returned
+         *   will be zero and nothing written to rop. If rop is NULL
+         *   in this case, no block is allocated, just NULL is returned.
+         *
+         *   The sign of op is ignored, just the absolute value is
+         *   exported. An application can use mpz_sgn to get the sign
+         *   and handle it as desired. (see Comparison Functions)
+         *
+         *   There are no data alignment restrictions on rop, any
+         *   address is allowed.
+         *
+         *   When an application is allocating space itself the
+         *   required size can be determined with a calculation
+         *   like the following.
+         *
+         *
+         *          numb = 8*size - nail;
+         *          count = (mpz_sizeinbase (z, 2) + numb-1) / numb;
+         *          p = malloc (count * size);
+         *
+         *    Since mpz_sizeinbase always returns at least 1, count
+         *    here will be at least one, which avoids any portability
+         *    problems with malloc(0), though if z is zero no space
+         *    at all is actually needed (or written).
+         */
+        bin_bytes = 0;
+
+        mpz_export_t[0] = 0.0;
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        /* why would I cast the void * ?? 
+         * */
+        gmp_bin_buf = (unsigned char *)mpz_export(NULL,
+                                                  &bin_bytes,
+                                                  1, 1, 1, 0, g0);
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
+
+        if (gmp_bin_buf == NULL) {
+            fprintf(stderr, "FAIL : mpz_export()\n");
+            free(gmp_out_buf);
+            return EXIT_FAILURE;
+        }
+
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        /* no need to sum in the export time as this
+         * is the first value processed and here we
+         * just ignore the delta time. Mostly. */
+        mpz_export_time = delta_time.delta;
+        mpz_export_t[0] = delta_time.delta;
+
+        printf("    INFO : mpz_export %14zu binary bytes\n", bin_bytes);
+
+        /* gmp_bin_buf[0 .. bin_bytes - 1] holds the exact same
+         * big-endian byte sequence on x86_64, SPARC, POWER, ARM
+         * and RISC-V or any other damn thing.
+         *
+         * We can hash it directly with 
+         *      EVP_DigestUpdate(mdctx, gmp_bin_buf, bin_bytes)
+         *
+         * TODO : yeah ... I will get to that.
+         *
+         * k track with mpz_export_hash_t[j] and mpz_export_hash_time
+         *
+         */
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        if (!EVP_DigestInit_ex2(mdctx, md, NULL)) {
+            fprintf(stderr,"FAIL : EVP_DigestInit_ex2()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestUpdate(mdctx, gmp_bin_buf, bin_bytes)) {
+            fprintf(stderr,"FAIL : EVP_DigestUpdate()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestFinal_ex(mdctx, md_value, &md_len)) {
+            fprintf(stderr,"FAIL : EVP_DigestFinal_ex()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        mpz_export_hash_time = delta_time.delta;
+        mpz_export_hash_t[0] = delta_time.delta;
+
+        /* convert the md_value hash bytes into a trivial hex string */
+        for (k = 0; k < md_len; k++) {
+            sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+        }
+        hex_digest[md_len * 2] = '\0';
+
+        printf("BINHASH  : %s\n", hex_digest);
+        if ( sha256 ) {
+            if ( strcmp(hex_digest, bin_sha256_list[0]) == 0 ) {
+                printf("  VERIFY : GOOD BIN SHA256 HASH\n\n");
+            } else {
+                fprintf(stderr, "  FAIL   : BIN SHA256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             bin_sha256_list[0]);
+
+                free(gmp_bin_buf);
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
+        } else {
+            printf("\n");
+        }
+
+        /* we are not tracking the free() call time here */
+        free(gmp_bin_buf);
+        gmp_bin_buf = NULL;
 
     }
 
@@ -618,6 +861,87 @@ main ( int argc, char **argv )
         free(gmp_out_buf);
         gmp_out_buf = NULL;
 
+        /* try to use the mpz_export() */
+        bin_bytes = 0;
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        /* why would I cast the void * ?? 
+         * */
+        gmp_bin_buf = (unsigned char *)mpz_export(NULL,
+                                                  &bin_bytes,
+                                                  1, 1, 1, 0, g1);
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
+
+        if (gmp_bin_buf == NULL) {
+            fprintf(stderr, "FAIL : mpz_export()\n");
+            free(gmp_out_buf);
+            return EXIT_FAILURE;
+        }
+
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        mpz_export_time+= delta_time.delta;
+        mpz_export_t[j+1] = delta_time.delta;
+
+        printf("    INFO : mpz_export %14zu binary bytes\n", bin_bytes);
+
+        err_clock = clock_gettime(clock_flag, &tn_0);
+
+        if (!EVP_DigestInit_ex2(mdctx, md, NULL)) {
+            fprintf(stderr,"FAIL : EVP_DigestInit_ex2()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestUpdate(mdctx, gmp_bin_buf, bin_bytes)) {
+            fprintf(stderr,"FAIL : EVP_DigestUpdate()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        if (!EVP_DigestFinal_ex(mdctx, md_value, &md_len)) {
+            fprintf(stderr,"FAIL : EVP_DigestFinal_ex()\n");
+            fprintf(stderr,"     : see line %i\n", __LINE__);
+            EVP_MD_CTX_free(mdctx);
+            return EXIT_FAILURE;
+        }
+
+        err_clock = clock_gettime(clock_flag, &tn_1);
+        err_clock = tdiff( &delta_time, tn_0, tn_1);
+        mpz_export_hash_time += delta_time.delta;
+        mpz_export_hash_t[j+1] = delta_time.delta;
+
+        /* convert the md_value hash bytes into a trivial hex string */
+        for (k = 0; k < md_len; k++) {
+            sprintf(&hex_digest[k * 2], "%02x", md_value[k]);
+        }
+        hex_digest[md_len * 2] = '\0';
+
+        printf("BINHASH  : %s\n", hex_digest);
+        if ( sha256 ) {
+            if ( strcmp(hex_digest, bin_sha256_list[j+1]) == 0 ) {
+                printf("  VERIFY : GOOD BIN SHA256 HASH\n\n");
+            } else {
+
+                fprintf(stderr, "  FAIL   : BIN SHA256 HASH MISMATCH\n");
+
+                fprintf(stderr, "         : (expected %s)\n",
+                                             bin_sha256_list[j+1]);
+
+                free(gmp_bin_buf);
+                EVP_MD_CTX_free(mdctx);
+                return EXIT_FAILURE;
+            }
+        } else {
+            printf("\n");
+        }
+
+        free(gmp_bin_buf);
+        gmp_bin_buf = NULL;
+
         /* get ready for the next square operation */
         mpz_set(g0, g1);
 
@@ -632,25 +956,34 @@ main ( int argc, char **argv )
     err_clock = tdiff( &delta_time, tn_begin, tn_end);
 
     /* report all the accumulated time events tracked */
-    printf ("\n              total mpz_mul time      %15.9f secs\n",
+    printf ("\n              total mpz_mul time       %15.9f secs\n",
                                        mpz_mul_time);
 
-    printf ("              total mpz_get_str time  %15.9f secs\n",
+    printf ("              total mpz_get_str time   %15.9f secs\n",
                                        mpz_get_str_time);
 
-    printf ("              total openssl hash time %15.9f secs\n",
+    printf ("              total openssl hash time  %15.9f secs\n",
                                        openssl_hash_time);
 
-    printf ("              total execute time      %15.9f secs\n",
+    printf ("              total binary export time %15.9f secs\n",
+                                       mpz_export_time);
+
+    printf ("              total binary hash time   %15.9f secs\n",
+                                       mpz_export_hash_time);
+
+    printf ("              total execute time       %15.9f secs\n",
                                        delta_time.delta);
 
-    /* report all the events per loop */
+    /* report all the events per loop and now we have exports */
     printf("\n-------- compute and processing times --------\n");
-    printf("  #         compute           string            openssl\n");
+    printf("  #         compute           string            openssl           export           binhash\n");
     for (j = 0; j < loop_limit; j++ ) {
 
-        printf ("%3i   %15.9f   %15.9f   %15.9f\n",
-                                    j+1,fg[j],mgst[j],hash_t[j]);
+        /* sort out the format stuff later */
+        printf ("%3i   %15.9f   %15.9f   %15.9f   %15.9f   %15.9f\n",
+                                    j+1,fg[j],mgst[j],
+                                    hash_t[j],mpz_export_t[j],
+                                    mpz_export_hash_t[j]);
 
     }
     printf("------------------------------------------------\n");
