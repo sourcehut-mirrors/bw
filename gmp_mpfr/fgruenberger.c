@@ -57,7 +57,6 @@
 #define _XOPEN_SOURCE 600
 
 #define VERBOSE 1
-#define SYSINFO_FAIL 127
 #define DEFAULT_LOOP_COUNT 20
 
 #include <errno.h>
@@ -264,7 +263,7 @@ main ( int argc, char **argv )
 
             if ( errno != 0 ) {
                 perror("    ");
-            };
+            }
 
             fprintf(stderr,"     : shall assume %i loops.\n",
                                     DEFAULT_LOOP_COUNT );
