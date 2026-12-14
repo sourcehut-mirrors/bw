@@ -1,7 +1,7 @@
 
 /*
- * fg.c    An implementation of the Fred Gruenberger
- *         loop as presented in 1984 :
+ * fgruenberger.c    An implementation of the Fred Gruenberger
+ *                   loop as presented in 1984 :
  *
  *            JOURNAL ARTICLE : COMPUTER RECREATIONS
  *
@@ -58,7 +58,7 @@
 
 #define VERBOSE 1
 #define SYSINFO_FAIL 127
-#define DEFAULT_LOOP_COUNT 24
+#define DEFAULT_LOOP_COUNT 20
 
 #include <errno.h>
 #include <stdio.h>
@@ -74,7 +74,7 @@
 #include "tdiff.h"
 #include "sysinfo.h"
 
-/* a custom hack way to compare strings */
+/* a hack way to compare strings */
 static int
 ascii_strcasecmp(const char *s1, const char *s2);
 
@@ -84,19 +84,10 @@ main ( int argc, char **argv )
 
     int j, loop_limit, err_clock;
 
-    /* these are flags to determine if the user selects
-     * either BLAKE2s256 or SHA256. Nothing else is
-     * tracked for hash algorithms.
-     *
-     * Note that some hardware has an implementation of
+    /* Note that some hardware has an implementation of
      * the SHA256 hash algorithm and thus it may be very
      * fast.
      */
-    int blake2s256 = 0;
-    int sha256 = 0;
-
-    /* The user may want ALL those digits */
-    int verbose_debug = 0;
 
     /* we need to deal with hash algorithm output */
     char hex_digest[EVP_MAX_MD_SIZE * 2 + 1];
@@ -111,14 +102,11 @@ main ( int argc, char **argv )
 
     /* for the sake of plotting a graph we shall track
      * various delta times per iteration
-     *
-     * be careful of name collision with mpz_export
      */
     double fg[29], mgst[29], mpz_export_t[29];
     double hash_t[29], mpz_export_hash_t[29];
 
     double mpz_mul_time = 0.0;
-    double mpz_get_str_time = 0.0;
     double mpz_export_time = 0.0;
     double mpz_export_hash_time = 0.0;
     double openssl_hash_time = 0.0;

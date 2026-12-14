@@ -1,0 +1,109 @@
+
+neptune$ 
+neptune$ echo $CC
+/opt/developerstudio12.6/bin/cc
+neptune$ echo $CFLAGS 
+-std=iso9899:1999 -m64 -xO4 -xtarget=S7 -xcache=16/32/4/8:256/64/8/16:8192/64/8/32 -xmemalign=8s -xregs=no%appl -xcode=pic32
+neptune$ 
+neptune$ echo $CPPFLAGS 
+-D_POSIX_PTHREAD_SEMANTICS -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -D_TS_ERRNO
+neptune$ 
+neptune$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -c -o sysinfo.o ../sysinfo/sysinfo.c 
+neptune$ 
+neptune$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -c -o endian.o  ../sysinfo/endian.c 
+neptune$ 
+neptune$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -I../time_and_date -c -o tdiff.o   ../time_and_date/tdiff.c
+neptune$ 
+neptune$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -D_XOPEN_SOURCE=600 \
+> -I$HOME/s7_lab/target/studio/gmp-6.3.0_sparc_s7_opt.004/include \
+> -I../time_and_date -I../sysinfo -c -o fg.o fg.c
+neptune$ 
+neptune$ 
+neptune$ 
+neptune$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -L$HOME/s7_lab/target/studio/gmp-6.3.0_sparc_s7_opt.004/lib \
+> -R$HOME/s7_lab/target/studio/gmp-6.3.0_sparc_s7_opt.004/lib \
+> -L/usr/openssl/3/lib/64 \
+> -R/usr/openssl/3/lib/64 \
+> -o fg fg.o sysinfo.o endian.o tdiff.o -lgmp -lcrypto -lm
+neptune$ 
+neptune$ gobjdump -p fg 
+
+fg:     file format elf64-sparc-sol2
+
+Program Header:
+    PHDR off    0x0000000000000040 vaddr 0x0000000100000040 paddr 0x0000000000000000 align 2**3
+         filesz 0x0000000000000150 memsz 0x0000000000000150 flags r-x
+  INTERP off    0x0000000000000190 vaddr 0x0000000100000190 paddr 0x0000000000000000 align 2**0
+         filesz 0x0000000000000019 memsz 0x0000000000000019 flags r--
+0x6ffffffd off    0x00000000000001b0 vaddr 0x00000001000001b0 paddr 0x0000000000000000 align 2**3
+         filesz 0x0000000000000020 memsz 0x0000000000000020 flags r--
+    LOAD off    0x0000000000000000 vaddr 0x0000000100000000 paddr 0x0000000000000000 align 2**20
+         filesz 0x0000000000005728 memsz 0x0000000000005728 flags r-x
+    LOAD off    0x0000000000005728 vaddr 0x0000000100105728 paddr 0x0000000000000000 align 2**20
+         filesz 0x0000000000000b28 memsz 0x0000000000000b34 flags rwx
+ DYNAMIC off    0x0000000000005c68 vaddr 0x0000000100105c68 paddr 0x0000000000000000 align 2**3
+         filesz 0x0000000000000300 memsz 0x0000000000000300 flags rw-
+
+Dynamic Section:
+  NEEDED               libgmp.so.10
+  NEEDED               libcrypto.so.3
+  NEEDED               libm.so.2
+  NEEDED               libc.so.1
+  INIT                 0x0000000100005708
+  FINI                 0x0000000100005718
+  RUNPATH              /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_opt.004/lib:/usr/openssl/3/lib/64
+  RPATH                /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_opt.004/lib:/usr/openssl/3/lib/64
+  HASH                 0x00000001000001d0
+  STRTAB               0x0000000100000a08
+  STRSZ                0x0000000000000559
+  SYMTAB               0x00000001000004c8
+  SYMENT               0x0000000000000018
+  0x60000011           0x00000001000003a8
+  0x60000012           0x0000000000000660
+  0x60000013           0x0000000000000004
+  0x60000014           0x0000000100001058
+  0x60000015           0x0000000000000050
+  0x60000032           0x00000001000010a8
+  0x60000033           0x000000000000005c
+  CHECKSUM             0x000000000000150c
+  VERNEED              0x0000000100000f68
+  VERNEEDNUM           0x0000000000000003
+  PLTRELSZ             0x00000000000002e8
+  PLTREL               0x0000000000000007
+  JMPREL               0x0000000100001138
+  RELA                 0x0000000100001120
+  RELASZ               0x0000000000000300
+  RELAENT              0x0000000000000018
+  DEBUG                0x0000000000000000
+  0x60000010           0x00000001000001b0
+  0x60000020           0x0000000100001104
+  FLAGS                0x0000000000000000
+  FLAGS_1              0x0000000000000000
+  0x60000019           0x0000000000000200
+  0x6000001b           0x000000000000002b
+  PLTGOT               0x0000000100105800
+
+Version References:
+  required from libcrypto.so.3:
+    0x06702b20 0x00 02 OPENSSL_3.0.0
+  required from libm.so.2:
+    0x0a3d2792 0x00 03 SUNW_1.2
+  required from libc.so.1:
+    0x0e7e18c3 0x00 04 SUNWpublic
+    0x03d279f3 0x04 05 SUNW_1.23
+    0x0a3d2897 0x04 06 SUNW_0.7
+
+neptune$ 
+neptune$ ldd fg
+        libgmp.so.10 =>  /export/home/dclarke/s7_lab/target/studio/gmp-6.3.0_sparc_s7_opt.004/lib/libgmp.so.10
+        libcrypto.so.3 =>        /usr/openssl/3/lib/64/libcrypto.so.3
+        libm.so.2 =>     /lib/64/libm.so.2
+        libc.so.1 =>     /lib/64/libc.so.1
+neptune$ 
+
+
