@@ -383,7 +383,7 @@ main ( int argc, char **argv )
     }
     hex_digest[md_len * 2] = '\0';
 
-    printf("BINHASH  : %s\n", hex_digest);
+    printf(" BINHASH : %s\n", hex_digest);
     if ( strcmp(hex_digest, bin_sha256_list[0]) == 0 ) {
         printf("  VERIFY : GOOD BIN SHA256 HASH\n\n");
     } else {
@@ -482,7 +482,7 @@ main ( int argc, char **argv )
         }
         hex_digest[md_len * 2] = '\0';
 
-        printf("BINHASH  : %s\n", hex_digest);
+        printf(" BINHASH : %s\n", hex_digest);
         if ( strcmp(hex_digest, bin_sha256_list[j+1]) == 0 ) {
             printf("  VERIFY : GOOD BIN SHA256 HASH\n\n");
         } else {
