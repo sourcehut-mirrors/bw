@@ -66,17 +66,12 @@
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
-#include <ctype.h>
 
 #include <openssl/evp.h>
 
 #include "gmp.h"
 #include "tdiff.h"
 #include "sysinfo.h"
-
-/* a hack way to compare strings */
-static int
-ascii_strcasecmp(const char *s1, const char *s2);
 
 int
 main ( int argc, char **argv )
@@ -93,7 +88,6 @@ main ( int argc, char **argv )
     char hex_digest[EVP_MAX_MD_SIZE * 2 + 1];
     char *endptr = NULL;
 
-    size_t num_bytes;
     long candidate_input;
 
     /* clock stuff */
@@ -103,37 +97,25 @@ main ( int argc, char **argv )
     /* for the sake of plotting a graph we shall track
      * various delta times per iteration
      */
-    double fg[29], mgst[29], mpz_export_t[29];
-    double hash_t[29], mpz_export_hash_t[29];
+    double fg[29], mpz_export_t[29];
+    double mpz_export_hash_t[29];
 
     double mpz_mul_time = 0.0;
     double mpz_export_time = 0.0;
     double mpz_export_hash_time = 0.0;
-    double openssl_hash_time = 0.0;
 
     /* We really just square a number over and over. However we
      * do need to keep that data somewhere. */
     mpz_t g0, g1;
-    char *gmp_out_buf = NULL;
     unsigned char *gmp_bin_buf = NULL;
     size_t bin_bytes = 0;
-
-    /* The libGMP call to create the char string output requires
-     * a NULL *char ptr as a parameter. Otherwise weird things
-     * happen. At least for me I saw a sigSEGV nasty stuff. */
-    char *null_ptr = NULL;
-
-    /* This next little buffer wwill be for the actual char string
-     * to be dumped onto stdout. Not the whole damn result as that
-     * would be out of control massive. Thing is a GB of digits. */
-    char *prn_buf = NULL;
 
     /* We may or may not have CLOCK_MONOTONIC implemented and thus
      * we test for what does exist and set a clockid_t type. */
     clockid_t clock_flag;
 
     /* SHA256 hash of the binary export (mpz_export) data */
-    char *bin_sha256_list[] =
+    static const char *bin_sha256_list[] =
     {
         "064985b5c45c34331e8acd15d5d1266437e6a4f6ea614e6b11e76421bd147424",
         "61d021067d8676d477979b4f3679f4e56d42fc3158cc6c20a4ef455a99f7bb70",
@@ -324,13 +306,6 @@ main ( int argc, char **argv )
     /* we know that initially the compute time is zero */
     fg[0] = 0.0;
 
-    prn_buf = calloc(80,sizeof(unsigned char));
-    if ( prn_buf == NULL ) {
-        fprintf(stderr,"FAIL : calloc? really?\n");
-        return EXIT_FAILURE;
-    }
-
-
     /* Export canonical cross-platform big-endian
      * byte stream (1-byte words)
      *
@@ -458,7 +433,11 @@ main ( int argc, char **argv )
 
         if (gmp_bin_buf == NULL) {
             fprintf(stderr, "FAIL : mpz_export()\n");
-            free(gmp_out_buf);
+            /* other things need to be cleaned up also
+             * like mpz_clears(g0, g1, NULL); and the
+             * OpenSSL stuff EVP_MD_CTX_free(mdctx);
+             *
+             * but I don't care at the moment! */
             return EXIT_FAILURE;
         }
 
@@ -527,8 +506,6 @@ main ( int argc, char **argv )
     }
 
     mpz_clears( g0, g1, NULL);
-    free(prn_buf);
-    prn_buf = NULL;
 
     /* get the total time */
     err_clock = clock_gettime(clock_flag, &tn_end);
@@ -565,23 +542,5 @@ main ( int argc, char **argv )
 
     return EXIT_SUCCESS;
 
-}
-
-/* sort of a hacky way to get around strings.h altogether
- * where strcasecmp() actually may not work outside the
- * POSIX/C locale. 
- */
-static int
-ascii_strcasecmp(const char *s1, const char *s2)
-{
-    unsigned char c1, c2;
-
-    do {
-        c1 = (unsigned char)tolower((unsigned char)*s1++);
-        c2 = (unsigned char)tolower((unsigned char)*s2++);
-    } while ( ( c1 != '\0' ) && ( c1 == c2 ) );
-
-    /* hacky pointer math which should work ? */
-    return (int)c1 - (int)c2;
 }
 
