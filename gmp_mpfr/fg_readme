@@ -140,3 +140,57 @@ sys 2.35
                N O T E   the last loop failed to output anything
 
 
+
+------------------ on titan with powerd disabled and CPU freq locked -----------
+
+titan$ 
+titan$ uname -a 
+FreeBSD titan 15.1-RELEASE-p8 FreeBSD 15.1-RELEASE-p8 releng/15.1-n283714-3eb35a58c777 GENERIC amd64
+titan$ echo $CC
+/usr/bin/cc
+titan$ echo $CFLAGS
+-O2 -fomit-frame-pointer -m64 -mtune=broadwell -march=broadwell
+titan$ echo $CPPFLAGS
+-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+titan$ 
+titan$ service powerd status
+powerd is not running.
+titan$ 
+titan$ sysctl dev.cpu.0.freq dev.cpu.1.freq dev.cpu.32.freq dev.cpu.63.freq
+dev.cpu.0.freq: 2600
+dev.cpu.1.freq: 2600
+dev.cpu.32.freq: 2600
+dev.cpu.63.freq: 2600
+titan$ 
+titan$ sysctl hw.model
+hw.model: Intel(R) Xeon(R) CPU E5-2697A v4 @ 2.60GHz
+titan$ 
+titan$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -c -o sysinfo.o ../sysinfo/sysinfo.c 
+titan$ 
+titan$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -c -o endian.o  ../sysinfo/endian.c 
+titan$ 
+titan$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS -D_XOPEN_SOURCE=600 \
+> -I../time_and_date \
+> -c -o tdiff.o   ../time_and_date/tdiff.c
+titan$ 
+titan$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -D_XOPEN_SOURCE=600 -I/home/dclarke/local/include \
+> -I../time_and_date -I../sysinfo -c -o fg.o fg.c
+titan$ 
+titan$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -L/home/dclarke/local/lib \
+> -Wl,-rpath=/home/dclarke/local/lib,-enable-new-dtags \
+> -o fg fg.o sysinfo.o endian.o tdiff.o -lgmp -lcrypto -lm
+titan$ 
+titan$ objdump -p fg | grep -E 'NEED|NAME|PATH'
+  RUNPATH    /home/dclarke/local/lib
+  NEEDED     libgmp.so.10
+  NEEDED     libcrypto.so.35
+  NEEDED     libm.so.5
+  NEEDED     libc.so.7
+  VERNEED    0x0000000000200780
+  VERNEEDNUM 0x0000000000000002
+titan$ 
+
