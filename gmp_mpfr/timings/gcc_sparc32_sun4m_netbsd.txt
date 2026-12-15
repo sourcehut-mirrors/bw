@@ -1,0 +1,462 @@
+
+
+When people ask, and they will, why do this? The only answer
+is because I can. I have the hardware and it works!
+
+Last login: Thu Dec 10 15:05:41 2026 from 192.168.2.3
+NetBSD 11.1_STABLE (GENERIC.MP) #0: Sun Nov 15 14:47:49 UTC 2026
+
+Welcome to NetBSD!
+
+deimos$ 
+deimos$ 
+deimos$ cc --version 
+cc (nb3 20260326) 12.5.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+deimos$ 
+deimos$ which openssl
+/usr/bin/openssl
+deimos$ 
+deimos$ echo $PATH
+/usr/pkg/bin:/usr/pkg/sbin:/bin:/sbin:/usr/bin:/usr/sbin:/usr/X11R7/bin:/usr/local/bin:/usr/local/sbin
+deimos$ 
+deimos$ 
+deimos$ /usr/bin/openssl version 
+OpenSSL 3.5.7 9 Jun 2026 (Library: OpenSSL 3.5.7 9 Jun 2026)
+deimos$ 
+deimos$ 
+deimos$ grep -E '__GMP_(CC|CFLAGS)' /usr/pkg/include/gmp.h
+#define __GMP_CC "gcc -std=gnu11"
+#define __GMP_CFLAGS "-O2"
+deimos$ 
+deimos$ CFLAGS='-std=gnu11 -O2 -mcpu=supersparc'
+deimos$ export CFLAGS 
+deimos$ 
+deimos$ 
+deimos$ CPPFLAGS='-D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -D_XOPEN_SOURCE=600'
+deimos$ export CPPFLAGS 
+deimos$ 
+deimos$ 
+deimos$ ls /usr/pkg/include/gmp.h
+/usr/pkg/include/gmp.h
+deimos$ 
+deimos$ ls /usr/pkg/lib/*gmp*
+/usr/pkg/lib/libgmp.a              /usr/pkg/lib/libgmp.so.10          /usr/pkg/lib/libgmpxx.la           /usr/pkg/lib/libgmpxx.so.4.7.0
+/usr/pkg/lib/libgmp.la             /usr/pkg/lib/libgmp.so.10.5.0      /usr/pkg/lib/libgmpxx.so
+/usr/pkg/lib/libgmp.so             /usr/pkg/lib/libgmpxx.a            /usr/pkg/lib/libgmpxx.so.4
+deimos$ 
+deimos$ uname -a
+NetBSD deimos.bw.genunix.com 11.1_STABLE NetBSD 11.1_STABLE (GENERIC.MP) #0: Sun Nov 15 14:47:49 UTC 2026  mkrepro@mkrepro.NetBSD.org:/usr/src/sys/arch/sparc/compile/GENERIC.MP sparc
+deimos$ 
+deimos$ sysctl hw.model hw.ncpu hw.physmem
+hw.model = SUNW,SPARCstation-20 (TI,TMS390Z55 @ 60 MHz, on-chip FPU)
+hw.ncpu = 2
+hw.physmem = 536117248
+deimos$ 
+deimos$ 
+deimos$ echo $CC
+/usr/bin/gcc
+deimos$ 
+deimos$ $CC --version 
+gcc (nb3 20260326) 12.5.0
+Copyright (C) 2022 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+deimos$ 
+deimos$ 
+deimos$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -c -o sysinfo.o ../sysinfo/sysinfo.c 
+deimos$ 
+deimos$ /usr/bin/time -p $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -c -o endian.o  ../sysinfo/endian.c 
+real         2.41
+user         1.57
+sys          0.75
+deimos$ 
+deimos$ /usr/bin/time -p $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -I../time_and_date -c -o tdiff.o   ../time_and_date/tdiff.c
+real         4.74
+user         3.38
+sys          1.00
+deimos$ 
+deimos$ /usr/bin/time -p $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -I/usr/pkg/include -I../time_and_date -I../sysinfo \
+> -c -o fgruenberger.o fgruenberger.c
+real        21.92
+user        19.28
+sys          1.81
+deimos$ 
+deimos$ $CC -std=iso9899:1999 $CFLAGS $CPPFLAGS \
+> -L/usr/pkg/lib \
+> -Wl,-rpath=/usr/pkg/lib,-enable-new-dtags \
+> -o fgruenberger fgruenberger.o sysinfo.o endian.o tdiff.o -lgmp -lcrypto -lm
+deimos$ 
+deimos$ objdump -p fgruenberger 
+
+fgruenberger:     file format elf32-sparc
+
+Program Header:
+    PHDR off    0x00000034 vaddr 0x00010034 paddr 0x00010034 align 2**2
+         filesz 0x000000e0 memsz 0x000000e0 flags r--
+  INTERP off    0x00000114 vaddr 0x00010114 paddr 0x00010114 align 2**0
+         filesz 0x00000017 memsz 0x00000017 flags r--
+    LOAD off    0x00000000 vaddr 0x00010000 paddr 0x00010000 align 2**16
+         filesz 0x00003488 memsz 0x00003488 flags r-x
+    LOAD off    0x00003488 vaddr 0x00023488 paddr 0x00023488 align 2**16
+         filesz 0x00000364 memsz 0x000004c0 flags rwx
+ DYNAMIC off    0x0000349c vaddr 0x0002349c paddr 0x0002349c align 2**2
+         filesz 0x000000f0 memsz 0x000000f0 flags rw-
+    NOTE off    0x0000012c vaddr 0x0001012c paddr 0x0001012c align 2**2
+         filesz 0x0000002c memsz 0x0000002c flags r--
+EH_FRAME off    0x0000332c vaddr 0x0001332c paddr 0x0001332c align 2**2
+         filesz 0x0000005c memsz 0x0000005c flags r--
+
+Dynamic Section:
+  NEEDED               libgmp.so.10
+  NEEDED               libcrypto.so.16
+  NEEDED               libm.so.0
+  NEEDED               libgcc_s.so.1
+  NEEDED               libc.so.12
+  RUNPATH              /usr/pkg/lib
+  INIT                 0x00010a44
+  FINI                 0x00011f9c
+  HASH                 0x00010158
+  STRTAB               0x00010578
+  SYMTAB               0x000102a8
+  STRSZ                0x00000220
+  SYMENT               0x00000010
+  DEBUG                0x00000000
+  PLTGOT               0x000235f8
+  PLTRELSZ             0x000001bc
+  PLTREL               0x00000007
+  JMPREL               0x00010888
+  RELA                 0x00010834
+  RELASZ               0x00000210
+  RELAENT              0x0000000c
+  VERNEED              0x000107f4
+  VERNEEDNUM           0x00000002
+  VERSYM               0x00010798
+
+Version References:
+  required from libcrypto.so.16:
+    0x06702b20 0x00 03 OPENSSL_3.0.0
+  required from libgcc_s.so.1:
+    0x0b792650 0x00 02 GCC_3.0
+
+deimos$ ldd fgruenberger 
+fgruenberger:
+        -lgmp.10 => /usr/pkg/lib/libgmp.so.10
+        -lc.12 => /usr/lib/libc.so.12
+        -lcrypto.16 => /usr/lib/libcrypto.so.16
+        -lcrypt.1 => /lib/libcrypt.so.1
+        -lgcc_s.1 => /usr/lib/libgcc_s.so.1
+        -lm.0 => /usr/lib/libm.so.0
+        -lc.12 => /usr/lib/libsparc_v8.so.0
+deimos$ 
+deimos$ od -Ax -t x1 -v -N 32 fgruenberger 
+0000000   7f  45  4c  46  01  02  01  00  00  00  00  00  00  00  00  00
+0000010   00  02  00  02  00  00  00  01  00  01  0a  58  00  00  00  34
+0000020
+deimos$ 
+
+
+deimos$ /usr/bin/time -p /usr/bin/nice -n +18 ./fgruenberger 28
+-------------------------------------------------------------------
+                 system name = NetBSD
+                   node name = deimos.bw.genunix.com
+                     release = 11.1_STABLE
+                     version = NetBSD 11.1_STABLE (GENERIC.MP) #0: Sun Nov 15 14:47:49 UTC 2026  mkrepro@mkrepro.NetBSD.org:/usr/src/sys/arch/sparc/compile/GENERIC.MP
+                     machine = sparc
+                   page size = 4096
+               system memory = 536117248
+                             = 523552 kB
+                             = 511 MB
+                 avail pages = unknown
+                avail memory = unknown
+         clock ticks per sec = 100
+             threads support = 0
+               POSIX Version = 200112
+          _POSIX_CHILD_MAX   = 25
+          _POSIX_NGROUPS_MAX = 8
+          _POSIX_OPEN_MAX    = 20
+          _POSIX_PATH_MAX    = 256
+          _POSIX_TZNAME_MAX  = 6
+                      endian = big
+       sizeof(unsigned long) = 4
+                sizeof(long) = 8
+                 sizeof(int) = 4
+               sizeof(void*) = 4
+           fp rounding mode is FE_TONEAREST
+-------------------------------------------------------------------
+GMP  library: 6.3.0
+-------------------------------------------------------------------
+
+  1 INFO : mpz_export              3 binary bytes
+ BINHASH : 064985b5c45c34331e8acd15d5d1266437e6a4f6ea614e6b11e76421bd147424
+  VERIFY : GOOD BIN SHA256 HASH
+
+  2 INFO : mpz_export              6 binary bytes
+ BINHASH : 61d021067d8676d477979b4f3679f4e56d42fc3158cc6c20a4ef455a99f7bb70
+  VERIFY : GOOD BIN SHA256 HASH
+
+  3 INFO : mpz_export             12 binary bytes
+ BINHASH : b3dab7437db67a6ac65ebae017d0bfe3bf42ed40b58a2e6be4c356cddba06cab
+  VERIFY : GOOD BIN SHA256 HASH
+
+  4 INFO : mpz_export             24 binary bytes
+ BINHASH : 3288f6fcd3e47e65f3d5119e87b7810c10a4635ebcb5fca4490ee4761f141f37
+  VERIFY : GOOD BIN SHA256 HASH
+
+  5 INFO : mpz_export             47 binary bytes
+ BINHASH : 2eca1968364811904b21f553c74906187929c8f14f6e9b5caf89e17a13a609d0
+  VERIFY : GOOD BIN SHA256 HASH
+
+  6 INFO : mpz_export             94 binary bytes
+ BINHASH : f4a2e58504ee2e4c4dd28f6f23ea49450472b2a625b467d383acae81303690a4
+  VERIFY : GOOD BIN SHA256 HASH
+
+  7 INFO : mpz_export            187 binary bytes
+ BINHASH : 622750d0bcb25783e57c36bb8a3cfef6dff000fe8f645f258662edee2d017c3b
+  VERIFY : GOOD BIN SHA256 HASH
+
+  8 INFO : mpz_export            373 binary bytes
+ BINHASH : ef9050d8b4d868916d55deebcf54a24849c3982a5accd53af0a26d55763341fe
+  VERIFY : GOOD BIN SHA256 HASH
+
+  9 INFO : mpz_export            745 binary bytes
+ BINHASH : d5623b4725745f70b825760d888513724f040c004887bf29d5ffff1ce0fc5e4f
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 10 INFO : mpz_export           1489 binary bytes
+ BINHASH : 8e59e25ac5c8b01f22109f97593779a5cde4a4d7c7b5b31e0d1348bb637b12c1
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 11 INFO : mpz_export           2977 binary bytes
+ BINHASH : cfbc2cd55ac77e6fb5e9a80f768c0352df6af3a482db8d975a82cec27fd50cc4
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 12 INFO : mpz_export           5953 binary bytes
+ BINHASH : 508a821e01cb89b8145bf5d4002f53ed02aa65a97a8a9f4fbfdeefb138ca6b6a
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 13 INFO : mpz_export          11906 binary bytes
+ BINHASH : 661595e02a20d63712836d764f41b88f18b885c378fa8e5967cdd9b93df4aab0
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 14 INFO : mpz_export          23812 binary bytes
+ BINHASH : 5301f4f516387c608b91cddebec46de70512a50893c48970602a2b6f3f8613ed
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 15 INFO : mpz_export          47624 binary bytes
+ BINHASH : 29681127b245278e2d8a0e137b7d45a3452f6904b60befe58e6216140a355533
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 16 INFO : mpz_export          95247 binary bytes
+ BINHASH : a2b231f56d07e928081b5497423dc4bd0c487c63083a2c04a5656f909da50ec1
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 17 INFO : mpz_export         190493 binary bytes
+ BINHASH : 8a13403b8650e9e208ac7bce2ce584f8846a8303fef1d63391c70e2c43200dfb
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 18 INFO : mpz_export         380986 binary bytes
+ BINHASH : 6f69f897a60532da09f597d2c3b3eeffb49e67c9f0441f2b605c18a1397ce5b0
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 19 INFO : mpz_export         761971 binary bytes
+ BINHASH : f2920050d15665901c3f398ff57a6d72a59506ddcc75b973aa9729ce9bf2fc1b
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 20 INFO : mpz_export        1523942 binary bytes
+ BINHASH : 0aababc989b42edc1ee45023b1aa2fd3b9e331dfa0f46b364b5234511b516f64
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 21 INFO : mpz_export        3047883 binary bytes
+ BINHASH : 278d000c01bbd4aff7535585fe615fed6631910d2af533c4802ca112df04f2b1
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 22 INFO : mpz_export        6095765 binary bytes
+ BINHASH : 586d878a40bbfdd4f3f0123e0baf030184c3f25f9e494b12f9b9e9c1999c061e
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 23 INFO : mpz_export       12191530 binary bytes
+ BINHASH : 2cc28b4d2ee715727e10d38a13bf64aada3722c0d6f72947b43924f68099bcea
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 24 INFO : mpz_export       24383059 binary bytes
+ BINHASH : 1a9c8c5f4ee5f4d373e1728535ce04edeb5ccef0e413889618f153d22c09c003
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 25 INFO : mpz_export       48766118 binary bytes
+ BINHASH : 7ddc4e60b10741c63758f6770ba16c2b99b7439a2698d0bc29b46ce3ba1bd6b9
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 26 INFO : mpz_export       97532235 binary bytes
+ BINHASH : 2f057d1d35ac1d2f2a8735932b0b2af78f30d8244986f8e599b64d6cd7443aee
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 27 INFO : mpz_export      195064470 binary bytes
+ BINHASH : b65ce9421688f2b8a2af31627cbf6ad78d8f49410b8aa838c70a856ad1aa78a3
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 28 INFO : mpz_export      390128939 binary bytes
+ BINHASH : a6a1f922e3fd882cfe07a51867f15307428cc250c58aab53b3f045dc0e9c5edc
+  VERIFY : GOOD BIN SHA256 HASH
+
+
+              total mpz_mul time       22793.971215833 secs
+              total binary export time   618.790737318 secs
+              total binary hash time    1043.223380939 secs
+              total execute time       25220.434030756 secs
+
+-------- compute and processing times --------
+  #         compute           export            binhash
+  1       0.000000000       0.002995131       0.230898607
+  2       0.006021263       0.000055002       0.000503021
+  3       0.002947629       0.000045502       0.000367516
+  4       0.000043002       0.000038502       0.000326514
+  5       0.003089136       0.000063002       0.000352515
+  6       0.000111505       0.000071503       0.000406018
+  7       0.003124636       0.000125506       0.000596025
+  8       0.000722532       0.000206509       0.000714531
+  9       0.002771622       0.000389018       0.001200052
+ 10       0.006843799       0.000745033       0.002121593
+ 11       0.021387936       0.001636571       0.003958673
+ 12       0.047415076       0.003078634       0.007579832
+ 13       0.107957226       0.006233773       0.014725644
+ 14       0.243469157       0.012498047       0.029346785
+ 15       0.471320131       0.023872545       0.059073086
+ 16       1.158004688       0.047131563       0.116014578
+ 17       1.914480295       0.093400088       0.230724598
+ 18       3.856092760       0.186030141       0.462557742
+ 19       9.327974642       0.372805310       0.921815827
+ 20      20.363917565       0.751159339       1.853352022
+ 21      48.417864546       1.491767117       3.687283440
+ 22     103.287486919       3.041801374       7.374848397
+ 23     232.197555946       6.452691700      14.754394764
+ 24     558.090030451      12.899657449      29.521016352
+ 25    1139.366270375      25.806232581      59.122367275
+ 26    3036.663856614      51.677463855     118.487419376
+ 27    5512.945437740     103.187075574     236.514912503
+ 28   12125.465018642     412.731466949     569.824503653
+------------------------------------------------
+real     25221.37
+user     21295.81
+sys        725.93
+deimos$ 
+
+
+The serial console, at 9600 baud, shows the story of how this little
+machine was really going bonkers most of the time with pure CPU on
+one of those old SUPER SPARC units. However it had to climb up swap
+mountain for a few loops given that 512M of memory just will not hold
+well over a GB of pure data.
+
+deimos# vmstat 300
+ procs    memory      page                       disks   faults      cpu
+ r b      avm    fre  flt  re  pi   po   fr   sr s0 s1   in   sy  cs us sy id
+ 0 0    63160 417908  188   0   0    0    0    0  7  1  324  189  95  6  3 91
+ 1 0    88812 391632   88   0   0    0    0    0  1  0  307   50  55 25  1 74
+ 1 0   107676 372880   82   0   0    0    0    0  0  0  301   11  47 49  1 50
+ 1 0   140768 339696  151   0   0    0    0    0  0  0  301   13  47 49  1 50
+ 1 0   133756 346312   79   0   0    0    0    0  0  0  301   10  45 49  1 50
+ 1 0   140268 339836  114   0   0    0    0    0  0  0  301   13  47 49  1 50
+ 1 0   213248 266552  182   0   0    0    0    0  0  0  301   10  47 49  1 50
+ 1 0   213372 266284    8   0   0    0    0    0  0  0  302   16  47 50  1 50
+ 1 0   199908 279524  159   0   0    0    0    0  0  0  301   10  47 49  1 50
+ 1 0   200312 279072  204   0   0    0    0    0  0  0  301   13  46 49  2 49
+ 1 0   210612 268772   61   0   0    0    0    0  0  0  301   10  45 49  1 50
+ 1 0   259068 220140  145   0   0    0    0    0  0  0  301   12  47 49  1 50
+ 1 0   259068 220140    0   0   0    0    0    0  0  0  301   10  47 50  1 50
+ 1 0   259068 220124    3   0   0    0    0    0  0  0  301   12  48 50  1 50
+ 1 0   332164 146448  244   0   0    0    0    0  0  0  301    9  47 49  2 50
+ 1 0   331908 146676    3   0   0    0    0    0  0  0  301   12  48 50  1 50
+ 1 0   331908 146672    4   0   0    0    0    0  0  0  301   12  46 50  1 50
+ 1 0   331908 146668    3   0   0    0    0    0  0  0  302   12  48 50  1 50
+ procs    memory      page                       disks   faults      cpu
+ r b      avm    fre  flt  re  pi   po   fr   sr s0 s1   in   sy  cs us sy id
+ 1 0   331908 146668    0   0   0    0    0    0  0  0  301   10  48 50  1 50
+ 1 0   262232 215752  570   0   0    0    0    0  0  0  301   15  47 47  3 50
+ 1 0   283208 194776   54   0   0    0    0    0  0  0  301   10  39 49  1 50
+ 1 0   313388 164596   74   0   0    0    0    0  0  0  301   12  39 50  1 49
+ 1 0   355596 122388  142   0   0    0    0    0  0  0  301    9  38 49  1 50
+ 2 0   354308 123676    3   0   0    0    0    0  0  0  301   12  39 50  1 50
+ 1 0   451096  26280  283   0   0    0    0    0  0  0  301    9  39 48  2 50
+ 1 0   451276  26060    3   0   0    0    0    0  0  0  301   12  39 50  1 50
+ 1 0   450988  26348    0   0   0    0    0    0  0  0  301    9  39 50  0 50
+ 1 0   450988  26344    3   0   0    0    0    0  0  0  301   12  39 50  1 50
+ 1 0   450988  26344    0   0   0    0    0    0  0  0  301    9  39 50  0 50
+ 0 1   355540   6508  104   0  10  113   34  157  6  0  340   12 108 45  3 52
+ 1 0   490772  10288  499  40  34  116  116  199 21 31  424    9 210 38  7 56
+ 1 0   490972   9892    7   0   0    0    0    0  0  0  302   15  39 50  1 50
+ 1 0   490976   9880    0   0   0    0    0    0  0  0  301   10  38 50  1 50
+ 1 0   491388   9512    4   0   0    0    0    0  0  0  302   12  39 50  1 49
+ 1 0   491404   9496    0   0   0    0    0    0  0  0  301    9  37 50  1 50
+ 1 0   491404   9496    3   0   0    0    0    0  0  0  301   12  39 50  1 50
+ procs    memory      page                       disks   faults      cpu
+ r b      avm    fre  flt  re  pi   po   fr   sr s0 s1   in   sy  cs us sy id
+ 1 0   493092   9448    4   0   0    0    0    0  0  0  301   12  39 50  1 50
+ 0 1   414928 255612  339  95  88  160  160  255 49 49  581   12 562 27 10 63
+ 1 0   509388  18232  554   0  39    0    0    0 23 33  411    9 217 38  5 57
+ 1 0   417360  18968  800   0  63    0    0    0 29 26  452   12 302 41  7 52
+ 1 0   349364   3240  103   0   1   17   18   62  1  1  307    9  48 49  2 50
+ 1 0   350392   2936    4   0   0    0    0    0  0  0  302   12  38 50  1 50
+ 1 0   399264  10888  142   0   0   47   47   47  1  1  312    9  72 49  2 49
+ 1 0   399268  10884    6   0   0    0    0    0  0  0  301   15  42 50  1 50
+ 1 0   497096  10660  283   0   0   81   81   81  2  1  320    9  93 48  3 49
+ 1 0   490580  16556    4   0   0    0    0    0  0  0  302   12  44 50  1 49
+ 1 0   490584  16552    0   0   0    0    0    0  0  0  301   10  42 50  1 50
+ 1 0   490584  16552    3   0   0    0    0    0  0  0  301   12  43 50  1 50
+ 1 0   490584  16552    0   0   0    0    0    0  0  0  301    9  43 50  1 50
+ 0 1   491160  55864  249  52  44   34   34   87 20  6  435   12 276 37  5 58
+ 1 0   782932   7428  672  66 145  204  296  406 79 79  768   10 745  3 15 82
+ 1 0   794484   6568   22   0   0    9    9    9  1  1  305   12  43 49  1 50
+ 1 0   794432   6564    0   0   0    0    0    0  0  0  301    9  40 50  1 50
+ 1 0   794428   6560    3   0   0    0    0    0  0  0  301   12  41 50  1 50
+ procs    memory      page                       disks   faults      cpu
+ r b      avm    fre  flt  re  pi   po   fr   sr s0 s1   in   sy  cs us sy id
+ 1 0   794340   6560    0   0   0    0    0    0  0  0  301    9  39 50  1 50
+ 1 0   794344   6548    6   0   0    0    0    0  0  0  302   15  41 50  1 50
+ 1 0   795084   5596    5   0   0    0    0    0  0  0  302   12  43 50  1 50
+ 1 0   795508   5172    4   0   0    0    0    0  0  0  302   12  43 50  1 49
+ 1 0   803972 209864  450  72 145   71  159  273 70 70  722    9 754 13 12 75
+ 0 1  1075356   2300 1079   1 161  324  366  412 91 91  817   12 776  6 18 75
+ 1 0  1162480   9992  277  54 115   79  145  242 60 60  616   10 547 26  9 64
+ 1 0  1205404   3520  148  45  72   30   67  112 44 72  470   12 330 42  5 53
+ 1 0  1205404   3520    0   0   0    0    0    0  0  0  301    9  45 50  1 50
+ 1 0  1205404   3512    3   0   0    0    0    0  0  0  301   12  45 50  1 50
+ 1 0  1205404   3508    0   0   0    0    0    0  0  0  301   10  44 50  1 50
+ 1 0  1205404   3508    3   0   0    0    0    0  0  0  301   12  42 50  1 50
+ 1 0  1205404   3508    0   0   0    0    0    0  0  0  301    9  42 50  1 50
+ 1 0  1205312   3472    6   0   0    0    0    0  0  0  301   15  43 50  1 50
+ 1 0  1205316   3460    0   0   0    0    0    0  0  0  301    9  42 50  1 50
+ 1 0  1205744   3036    4   0   0    0    0    0  0  0  302   12  44 50  1 49
+ 1 0  1205744   3036    0   0   0    0    0    0  0  0  301    9  43 50  0 50
+ 1 0  1205512   3036    4   0   0    0    0    0  0  0  301   12  44 50  1 50
+ procs    memory      page                       disks   faults      cpu
+ r b      avm    fre  flt  re  pi   po   fr   sr s0 s1   in   sy  cs us sy id
+ 1 0  1205512   3036    0   0   0    0    0    0  0  0  301    9  44 50  1 50
+ 1 0  1205512   3032    3   0   0    0    0    0  0  0  301   12  42 50  1 50
+ 1 0  1205528   3016    0   0   0    0    0    0  0  0  301   10  45 50  1 50
+ 0 1  1299468  10724  466  73  73  215  239  365 38 36  566   12 605 25 11 64
+ 0 1  1527036   4120  453  32 225  219  220  295 119 120 968  12 1060 2 17 81
+ 0 1  1533080   3844  417   0 207   16  207  250 104 104 882  12 967  1 14 85
+ 0 1  1015892  94736  378   0 189   41   85   85 96 96  842   10 900  1 13 86
+ 0 1   664200 141212  763  96 216  290  293  434 117 117 951  16 994  4 20 76
+ 0 1   987532   3068  797  73 151  221  283  400 82 82  751    9 650 25 15 60
+ 1 0  1093008   8140  268   0  67  130  136  179 38 40  503   12 300 39  7 54
+ 1 0  1123220   6112  258  47 129   24  127  175 64 61  610    9 530 38  9 54
+ 0 1   803448 150880  384   0 191   18   35   35 96 96  821   12 866 10 12 78
+ 1 0   901236   2268  346   0 168    0   49   92 84 84  788    9 824  1 11 88
+ 0 0    64700 418172  618   1 154  146  309  354 92 146 737   13 661  1 15 84
+ 0 0    64748 418124    0   0   0    0    0    0  0  0  301    9  43  0  0 100
+ 0 0    64744 418124    3   0   0    0    0    0  0  0  301   12  43  0  0 99
+^C
+deimos# 
+
+That is one hell of a machine.
+
