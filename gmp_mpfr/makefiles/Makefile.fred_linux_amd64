@@ -1,0 +1,8 @@
+
+CC=/usr/bin/gcc
+
+CFLAGS= -O2 -m64 -mtune=native -march=native
+
+LIBS=	-lgmp -lmpfr -lm
+
+include fred_common.mk

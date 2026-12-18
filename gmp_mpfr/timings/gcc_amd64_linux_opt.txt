@@ -1,0 +1,201 @@
+
+oberon$ 
+oberon$ LDIR=/home/dclarke/local/lib
+oberon$ export LDIR
+oberon$ IDIR=/home/dclarke/local/include
+oberon$ export IDIR
+oberon$ 
+oberon$ make -f makefiles/Makefile.fred_linux_amd64 clean
+rm -f ../sysinfo/sysinfo.o ../sysinfo/endian.o ../time_and_date/tdiff.o fgruenberger.o fgruenberger
+oberon$ make -f makefiles/Makefile.fred_linux_amd64
+/usr/bin/gcc -c -o ../sysinfo/sysinfo.o ../sysinfo/sysinfo.c -O2 -m64 -mtune=native -march=native -I/home/dclarke/local/include -I../time_and_date -I../sysinfo -D_XOPEN_SOURCE=600 -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+/usr/bin/gcc -c -o ../sysinfo/endian.o ../sysinfo/endian.c -O2 -m64 -mtune=native -march=native -I/home/dclarke/local/include -I../time_and_date -I../sysinfo -D_XOPEN_SOURCE=600 -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+/usr/bin/gcc -c -o ../time_and_date/tdiff.o ../time_and_date/tdiff.c -O2 -m64 -mtune=native -march=native -I/home/dclarke/local/include -I../time_and_date -I../sysinfo -D_XOPEN_SOURCE=600 -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+/usr/bin/gcc -c -o fgruenberger.o fgruenberger.c -O2 -m64 -mtune=native -march=native -I/home/dclarke/local/include -I../time_and_date -I../sysinfo -D_XOPEN_SOURCE=600 -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64
+/usr/bin/gcc -o fgruenberger ../sysinfo/sysinfo.o ../sysinfo/endian.o ../time_and_date/tdiff.o fgruenberger.o -O2 -m64 -mtune=native -march=native -Wl,-rpath=/home/dclarke/local/lib \
+-Wl,-enable-new-dtags -D_XOPEN_SOURCE=600 -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -L/home/dclarke/local/lib -lgmp -lcrypto -lm
+oberon$ 
+oberon$ 
+oberon$ /usr/bin/time -p ./fgruenberger 28
+-------------------------------------------------------------------
+                 system name = Linux
+                   node name = oberon
+                     release = 6.1.0-52-amd64
+                     version = #1 SMP PREEMPT_DYNAMIC Debian 6.1.180-1 (2026-08-03)
+                     machine = x86_64
+                   page size = 4096
+               system memory = 135063220224
+                             = 131897676 kB
+                             = 128806 MB about 125 GB
+                 avail pages = unknown
+                avail memory = unknown
+         clock ticks per sec = 100
+             threads support = 0
+               POSIX Version = 200809
+          _POSIX_CHILD_MAX   = 25
+          _POSIX_NGROUPS_MAX = 8
+          _POSIX_OPEN_MAX    = 20
+          _POSIX_PATH_MAX    = 256
+          _POSIX_TZNAME_MAX  = 6
+                      endian = little
+       sizeof(unsigned long) = 8
+                sizeof(long) = 8
+                 sizeof(int) = 4
+               sizeof(void*) = 8
+           fp rounding mode is FE_TONEAREST
+-------------------------------------------------------------------
+GMP  library: 6.3.0
+-------------------------------------------------------------------
+
+  1 INFO : mpz_export              3 binary bytes
+ BINHASH : 064985b5c45c34331e8acd15d5d1266437e6a4f6ea614e6b11e76421bd147424
+  VERIFY : GOOD BIN SHA256 HASH
+
+  2 INFO : mpz_export              6 binary bytes
+ BINHASH : 61d021067d8676d477979b4f3679f4e56d42fc3158cc6c20a4ef455a99f7bb70
+  VERIFY : GOOD BIN SHA256 HASH
+
+  3 INFO : mpz_export             12 binary bytes
+ BINHASH : b3dab7437db67a6ac65ebae017d0bfe3bf42ed40b58a2e6be4c356cddba06cab
+  VERIFY : GOOD BIN SHA256 HASH
+
+  4 INFO : mpz_export             24 binary bytes
+ BINHASH : 3288f6fcd3e47e65f3d5119e87b7810c10a4635ebcb5fca4490ee4761f141f37
+  VERIFY : GOOD BIN SHA256 HASH
+
+  5 INFO : mpz_export             47 binary bytes
+ BINHASH : 2eca1968364811904b21f553c74906187929c8f14f6e9b5caf89e17a13a609d0
+  VERIFY : GOOD BIN SHA256 HASH
+
+  6 INFO : mpz_export             94 binary bytes
+ BINHASH : f4a2e58504ee2e4c4dd28f6f23ea49450472b2a625b467d383acae81303690a4
+  VERIFY : GOOD BIN SHA256 HASH
+
+  7 INFO : mpz_export            187 binary bytes
+ BINHASH : 622750d0bcb25783e57c36bb8a3cfef6dff000fe8f645f258662edee2d017c3b
+  VERIFY : GOOD BIN SHA256 HASH
+
+  8 INFO : mpz_export            373 binary bytes
+ BINHASH : ef9050d8b4d868916d55deebcf54a24849c3982a5accd53af0a26d55763341fe
+  VERIFY : GOOD BIN SHA256 HASH
+
+  9 INFO : mpz_export            745 binary bytes
+ BINHASH : d5623b4725745f70b825760d888513724f040c004887bf29d5ffff1ce0fc5e4f
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 10 INFO : mpz_export           1489 binary bytes
+ BINHASH : 8e59e25ac5c8b01f22109f97593779a5cde4a4d7c7b5b31e0d1348bb637b12c1
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 11 INFO : mpz_export           2977 binary bytes
+ BINHASH : cfbc2cd55ac77e6fb5e9a80f768c0352df6af3a482db8d975a82cec27fd50cc4
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 12 INFO : mpz_export           5953 binary bytes
+ BINHASH : 508a821e01cb89b8145bf5d4002f53ed02aa65a97a8a9f4fbfdeefb138ca6b6a
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 13 INFO : mpz_export          11906 binary bytes
+ BINHASH : 661595e02a20d63712836d764f41b88f18b885c378fa8e5967cdd9b93df4aab0
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 14 INFO : mpz_export          23812 binary bytes
+ BINHASH : 5301f4f516387c608b91cddebec46de70512a50893c48970602a2b6f3f8613ed
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 15 INFO : mpz_export          47624 binary bytes
+ BINHASH : 29681127b245278e2d8a0e137b7d45a3452f6904b60befe58e6216140a355533
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 16 INFO : mpz_export          95247 binary bytes
+ BINHASH : a2b231f56d07e928081b5497423dc4bd0c487c63083a2c04a5656f909da50ec1
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 17 INFO : mpz_export         190493 binary bytes
+ BINHASH : 8a13403b8650e9e208ac7bce2ce584f8846a8303fef1d63391c70e2c43200dfb
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 18 INFO : mpz_export         380986 binary bytes
+ BINHASH : 6f69f897a60532da09f597d2c3b3eeffb49e67c9f0441f2b605c18a1397ce5b0
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 19 INFO : mpz_export         761971 binary bytes
+ BINHASH : f2920050d15665901c3f398ff57a6d72a59506ddcc75b973aa9729ce9bf2fc1b
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 20 INFO : mpz_export        1523942 binary bytes
+ BINHASH : 0aababc989b42edc1ee45023b1aa2fd3b9e331dfa0f46b364b5234511b516f64
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 21 INFO : mpz_export        3047883 binary bytes
+ BINHASH : 278d000c01bbd4aff7535585fe615fed6631910d2af533c4802ca112df04f2b1
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 22 INFO : mpz_export        6095765 binary bytes
+ BINHASH : 586d878a40bbfdd4f3f0123e0baf030184c3f25f9e494b12f9b9e9c1999c061e
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 23 INFO : mpz_export       12191530 binary bytes
+ BINHASH : 2cc28b4d2ee715727e10d38a13bf64aada3722c0d6f72947b43924f68099bcea
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 24 INFO : mpz_export       24383059 binary bytes
+ BINHASH : 1a9c8c5f4ee5f4d373e1728535ce04edeb5ccef0e413889618f153d22c09c003
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 25 INFO : mpz_export       48766118 binary bytes
+ BINHASH : 7ddc4e60b10741c63758f6770ba16c2b99b7439a2698d0bc29b46ce3ba1bd6b9
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 26 INFO : mpz_export       97532235 binary bytes
+ BINHASH : 2f057d1d35ac1d2f2a8735932b0b2af78f30d8244986f8e599b64d6cd7443aee
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 27 INFO : mpz_export      195064470 binary bytes
+ BINHASH : b65ce9421688f2b8a2af31627cbf6ad78d8f49410b8aa838c70a856ad1aa78a3
+  VERIFY : GOOD BIN SHA256 HASH
+
+ 28 INFO : mpz_export      390128939 binary bytes
+ BINHASH : a6a1f922e3fd882cfe07a51867f15307428cc250c58aab53b3f045dc0e9c5edc
+  VERIFY : GOOD BIN SHA256 HASH
+
+
+              total mpz_mul time          22.101875946 secs
+              total binary export time     2.763792951 secs
+              total binary hash time       1.938262981 secs
+              total execute time          27.134451225 secs
+
+-------- compute and processing times --------
+  #         compute           export            binhash
+  1       0.000000000       0.000001465       0.001885339
+  2       0.000002305       0.000000429       0.000004026
+  3       0.000000149       0.000000223       0.000001623
+  4       0.000000987       0.000000250       0.000001355
+  5       0.000008770       0.000000481       0.000001501
+  6       0.000000746       0.000000665       0.000001510
+  7       0.000000479       0.000001159       0.000002254
+  8       0.000000758       0.000001751       0.000002526
+  9       0.000015009       0.000007078       0.000004524
+ 10       0.000004729       0.000007899       0.000006943
+ 11       0.000033933       0.000038958       0.000014015
+ 12       0.000046494       0.000034149       0.000024460
+ 13       0.000108395       0.000082828       0.000047079
+ 14       0.000226409       0.000125755       0.000088593
+ 15       0.000675503       0.000235307       0.000175422
+ 16       0.001576246       0.000494363       0.000351375
+ 17       0.002926607       0.001005486       0.000638187
+ 18       0.006038825       0.001299333       0.000952217
+ 19       0.009463920       0.002623315       0.001969750
+ 20       0.019294695       0.005176152       0.003727485
+ 21       0.041748084       0.010535216       0.007593594
+ 22       0.117266258       0.019298640       0.015473606
+ 23       0.246695926       0.040931799       0.030498591
+ 24       0.559196470       0.084985504       0.060464438
+ 25       1.202612397       0.178253392       0.121572466
+ 26       2.536321140       0.354705935       0.242420357
+ 27       5.678719977       0.689627699       0.484123809
+ 28      11.678890735       1.374317720       0.966215936
+------------------------------------------------
+real 27.14
+user 25.41
+sys 1.72
